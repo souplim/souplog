@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getPostAttachmentPreviewUrl, getPostAttachmentUrl, isPdfAttachment } from './attachments';
+import { getAttachmentPreviewKind, getPostAttachmentPreviewUrl, getPostAttachmentUrl } from './attachments';
 import { getPostImageUrl } from './images';
 import { getAttachmentDisposition, resolveMediaFile } from './media';
 
@@ -65,9 +65,14 @@ describe('media URLs', () => {
 });
 
 describe('attachment previews', () => {
-  it('offers a preview only for PDFs', () => {
-    expect(isPdfAttachment({ path: ATTACHMENT_PATH })).toBe(true);
-    expect(isPdfAttachment({ path: '0a1b2c3d-4e5f-6071-8293-a4b5c6d7e8f9.pptx' })).toBe(false);
+  it('previews PDFs and PowerPoint (pptx) files', () => {
+    expect(getAttachmentPreviewKind({ path: ATTACHMENT_PATH })).toBe('pdf');
+    expect(getAttachmentPreviewKind({ path: '0a1b2c3d-4e5f-6071-8293-a4b5c6d7e8f9.pptx' })).toBe('pptx');
+  });
+
+  it('leaves other types, including legacy .ppt, download-only', () => {
+    expect(getAttachmentPreviewKind({ path: '0a1b2c3d-4e5f-6071-8293-a4b5c6d7e8f9.ppt' })).toBeNull();
+    expect(getAttachmentPreviewKind({ path: '0a1b2c3d-4e5f-6071-8293-a4b5c6d7e8f9.docx' })).toBeNull();
   });
 
   it('reads the file through the media route without the download name', () => {

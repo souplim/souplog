@@ -42,11 +42,12 @@ const ERROR_MESSAGES: Readonly<Record<string, string>> = {
   InvalidPDFException: 'PDF 파일을 읽을 수 없습니다. 파일을 내려받아 열어 주세요.',
 };
 
-const FALLBACK_ERROR_MESSAGE = '미리 보기를 불러오지 못했습니다. 파일을 내려받아 열어 주세요.';
+/** Shared by every previewer for failures that need no specific explanation. */
+export const PREVIEW_FALLBACK_ERROR_MESSAGE = '미리 보기를 불러오지 못했습니다. 파일을 내려받아 열어 주세요.';
 
 /** A reader-facing message for a pdf.js failure; never the raw error text. */
 export function getPdfPreviewErrorMessage(error: unknown): string {
   const name =
     typeof error === 'object' && error !== null && 'name' in error && typeof error.name === 'string' ? error.name : '';
-  return ERROR_MESSAGES[name] ?? FALLBACK_ERROR_MESSAGE;
+  return ERROR_MESSAGES[name] ?? PREVIEW_FALLBACK_ERROR_MESSAGE;
 }

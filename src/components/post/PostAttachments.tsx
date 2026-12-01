@@ -1,18 +1,18 @@
 import { Download, FileText } from 'lucide-react';
 import {
   formatFileSize,
+  getAttachmentPreviewKind,
   getPostAttachmentPreviewUrl,
   getPostAttachmentUrl,
-  isPdfAttachment,
   type PostAttachment,
 } from '~/lib/attachments';
-import { PdfPreviewDialog } from './PdfPreviewDialog';
+import { AttachmentPreviewDialog } from './AttachmentPreviewDialog';
 
 interface PostAttachmentsProps {
   attachments: PostAttachment[];
 }
 
-/** The post's attached files as a download list under the body; PDFs also get a preview. */
+/** The post's attached files as a download list under the body; PDF and PPTX also get a preview. */
 export function PostAttachments({ attachments }: PostAttachmentsProps) {
   if (attachments.length === 0) return null;
 
@@ -24,6 +24,7 @@ export function PostAttachments({ attachments }: PostAttachmentsProps) {
       <ul className="divide-y divide-border/60 rounded-lg ring-1 ring-border">
         {attachments.map((attachment) => {
           const downloadUrl = getPostAttachmentUrl(attachment);
+          const previewKind = getAttachmentPreviewKind(attachment);
 
           return (
             <li key={attachment.path} className="flex min-w-0 items-center">
@@ -38,9 +39,10 @@ export function PostAttachments({ attachments }: PostAttachmentsProps) {
                 </span>
                 <Download className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground" />
               </a>
-              {isPdfAttachment(attachment) && (
+              {previewKind !== null && (
                 <div className="shrink-0 border-l border-border/60 px-1">
-                  <PdfPreviewDialog
+                  <AttachmentPreviewDialog
+                    kind={previewKind}
                     name={attachment.name}
                     previewUrl={getPostAttachmentPreviewUrl(attachment)}
                     downloadUrl={downloadUrl}

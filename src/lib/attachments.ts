@@ -86,9 +86,18 @@ export function getPostAttachmentUrl(attachment: Pick<PostAttachment, 'path' | '
   return `${getMediaUrl(POST_ATTACHMENT_BUCKET, attachment.path)}?download=${encodeURIComponent(attachment.name)}`;
 }
 
-/** PDFs can be drawn in the page with pdf.js; other types are download-only. */
-export function isPdfAttachment(attachment: Pick<PostAttachment, 'path'>): boolean {
-  return getAttachmentExtension(attachment.path) === 'pdf';
+/** Types the post page can draw in place: PDFs with pdf.js, PowerPoint with pptx-renderer. */
+export type AttachmentPreviewKind = 'pdf' | 'pptx';
+
+const PREVIEW_KINDS: Readonly<Record<string, AttachmentPreviewKind>> = { pdf: 'pdf', pptx: 'pptx' };
+
+/**
+ * How `attachment` can be previewed, or null when it is download-only. Legacy
+ * binary .ppt has no browser renderer, so only .pptx qualifies.
+ */
+export function getAttachmentPreviewKind(attachment: Pick<PostAttachment, 'path'>): AttachmentPreviewKind | null {
+  const extension = getAttachmentExtension(attachment.path);
+  return (extension !== undefined && PREVIEW_KINDS[extension]) || null;
 }
 
 /**

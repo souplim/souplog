@@ -20,6 +20,8 @@
   --color-accent-tint: oklch(95.5% 0.02 158);
 
   --color-danger: oklch(54% 0.16 25);
+  /* PDF 미리 보기 쪽 바탕 — 문서는 종이라서 다크 모드에서도 희다 */
+  --color-paper: oklch(100% 0 0);
 
   --font-body: 'Pretendard Variable', Pretendard, -apple-system, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
@@ -60,6 +62,8 @@
   --page-width: 64rem;
   /* 로그인처럼 필드 한 줄짜리 폼 */
   --form-width: 21.25rem;
+  /* 첨부 PDF 미리 보기 창 높이 — 주소창이 접히는 모바일에서도 화면 안에 들어오게 dvh */
+  --viewer-height: 88dvh;
 
   --radius: 8px;
 
@@ -109,6 +113,7 @@
   --color-accent-tint: oklch(27% 0.035 158);
 
   --color-danger: oklch(70% 0.15 25);
+  --color-paper: oklch(100% 0 0);
 
   --shadow-raised: 0 1px 2px oklch(0% 0 0 / 0.4), 0 16px 40px oklch(0% 0 0 / 0.5);
   --shadow-cover: 0 1px 2px oklch(0% 0 0 / 0.3), 2px 4px 12px oklch(0% 0 0 / 0.35);

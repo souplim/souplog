@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getPostAttachmentUrl } from './attachments';
+import { getPostAttachmentPreviewUrl, getPostAttachmentUrl, isPdfAttachment } from './attachments';
 import { getPostImageUrl } from './images';
 import { getAttachmentDisposition, resolveMediaFile } from './media';
 
@@ -61,5 +61,16 @@ describe('media URLs', () => {
     expect(getPostAttachmentUrl({ path: ATTACHMENT_PATH, name: '보고서.pdf' })).toBe(
       `/media/post-attachments/${ATTACHMENT_PATH}?download=%EB%B3%B4%EA%B3%A0%EC%84%9C.pdf`,
     );
+  });
+});
+
+describe('attachment previews', () => {
+  it('offers a preview only for PDFs', () => {
+    expect(isPdfAttachment({ path: ATTACHMENT_PATH })).toBe(true);
+    expect(isPdfAttachment({ path: '0a1b2c3d-4e5f-6071-8293-a4b5c6d7e8f9.pptx' })).toBe(false);
+  });
+
+  it('reads the file through the media route without the download name', () => {
+    expect(getPostAttachmentPreviewUrl({ path: ATTACHMENT_PATH })).toBe(`/media/post-attachments/${ATTACHMENT_PATH}`);
   });
 });

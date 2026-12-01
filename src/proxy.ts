@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
-import { buildCsp } from '~/lib/csp';
+import { buildCsp, PDF_WORKER_CSP } from '~/lib/csp';
+import { PDFJS_ASSET_PATH } from '~/lib/pdf-preview';
 import { rejectOversizedBody } from '~/lib/request-body-limit';
 import { getSupabaseAnonKey, getSupabaseUrl } from '~/lib/supabase/env';
 
@@ -50,7 +51,10 @@ export async function proxy(request: NextRequest) {
   }
 
   // /media sets its own, stricter policy for the files it serves.
-  if (!request.nextUrl.pathname.startsWith(MEDIA_PATH_PREFIX)) {
+  const { pathname } = request.nextUrl;
+  if (pathname.startsWith(PDFJS_ASSET_PATH)) {
+    response.headers.set('Content-Security-Policy', PDF_WORKER_CSP);
+  } else if (!pathname.startsWith(MEDIA_PATH_PREFIX)) {
     response.headers.set('Content-Security-Policy', buildCsp(nonce));
   }
   return response;

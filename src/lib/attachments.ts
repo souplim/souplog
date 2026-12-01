@@ -86,6 +86,20 @@ export function getPostAttachmentUrl(attachment: Pick<PostAttachment, 'path' | '
   return `${getMediaUrl(POST_ATTACHMENT_BUCKET, attachment.path)}?download=${encodeURIComponent(attachment.name)}`;
 }
 
+/** PDFs can be drawn in the page with pdf.js; other types are download-only. */
+export function isPdfAttachment(attachment: Pick<PostAttachment, 'path'>): boolean {
+  return getAttachmentExtension(attachment.path) === 'pdf';
+}
+
+/**
+ * The same media route, read with `fetch` by the previewer. The route still
+ * answers `Content-Disposition: attachment`, which `fetch` ignores — so the
+ * file never opens as a page of its own and keeps its sandbox CSP.
+ */
+export function getPostAttachmentPreviewUrl(attachment: Pick<PostAttachment, 'path'>): string {
+  return getMediaUrl(POST_ATTACHMENT_BUCKET, attachment.path);
+}
+
 const SIZE_UNITS = ['B', 'KB', 'MB', 'GB'] as const;
 
 export function formatFileSize(bytes: number): string {

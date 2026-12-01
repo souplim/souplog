@@ -42,3 +42,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# pdf.js worker and data, copied from node_modules by scripts/copy-pdfjs-assets.mjs
+/public/pdfjs/

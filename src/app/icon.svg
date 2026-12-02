@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <!-- lucide bird, stroked in the brand accent green. The color is hard-coded
+  <!-- lucide bird, stroked in a warm brown. The color is hard-coded
        here because a favicon renders outside the page, where our CSS custom
        properties and data-theme attribute don't exist; the media query below
        is what makes it flip on a dark browser chrome. -->
   <style>
-    path { stroke: #104f29; }
+    path { stroke: #6b4423; }
     @media (prefers-color-scheme: dark) {
-      path { stroke: #5aae69; }
+      path { stroke: #c49a6c; }
     }
   </style>
   <path d="M16 7h.01" />

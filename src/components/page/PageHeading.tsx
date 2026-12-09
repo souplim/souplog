@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { cn } from 'cn';
 
 interface PageHeadingProps {
   children: ReactNode;
@@ -24,7 +25,14 @@ export function PageTitle({ children }: PageHeadingProps) {
   );
 }
 
+interface AdminPageTitleProps extends PageHeadingProps {
+  /** Overrides the bottom margin when the title shares a row with controls. */
+  className?: string;
+}
+
 /** Admin pages are tools, not reading — their title sits a step below the public display size. */
-export function AdminPageTitle({ children }: PageHeadingProps) {
-  return <h1 className="mb-[var(--space-lg)] font-heading text-[length:var(--text-title)]">{children}</h1>;
+export function AdminPageTitle({ children, className }: AdminPageTitleProps) {
+  return (
+    <h1 className={cn('mb-[var(--space-lg)] font-heading text-[length:var(--text-title)]', className)}>{children}</h1>
+  );
 }

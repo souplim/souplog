@@ -450,6 +450,152 @@ revoke all on function public.delete_comment(uuid, text) from public;
 grant execute on function public.delete_comment(uuid, text) to anon, authenticated;
 
 -- ---------------------------------------------------------------------------
+-- 방문 기록 (관리자 방문 통계)
+-- ---------------------------------------------------------------------------
+-- 방문자 브라우저가 페이지를 열면 /api/views 가 record_page_view 를 부른다.
+-- IP·User-Agent 원문은 저장하지 않는다. 그날의 소금(page_view_salts)과 섞은
+-- 해시만 남기고 지난 소금은 지운다 — 하루가 지나면 같은 사람인지 되짚을 수
+-- 없다. 그래서 방문자 수는 하루 단위로만 센다.
+-- record_page_view 는 anon 키로 REST 에서 바로 부를 수 있으므로 값 검사와
+-- 횟수 제한을 여기서 건다. 읽기는 글쓴이만 한다.
+
+create table if not exists public.page_views (
+  id            bigint generated always as identity primary key,
+  path          text not null check (path like '/%' and length(path) <= 300),
+  visitor_hash  text not null,
+  referrer_host text check (referrer_host is null or length(referrer_host) <= 255),
+  viewed_at     timestamptz not null default now()
+);
+
+create index if not exists page_views_viewed_at_idx on public.page_views (viewed_at);
+
+-- 하루치 소금. record_page_view(security definer)만 읽고 쓴다 — 권한·정책을 주지 않는다.
+create table if not exists public.page_view_salts (
+  day  date primary key,
+  salt bytea not null default extensions.gen_random_bytes(32)
+);
+
+create or replace function public.record_page_view(
+  p_path text,
+  p_client text,
+  p_referrer_host text
+)
+returns void
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_day date := (now() at time zone 'Asia/Seoul')::date;
+  v_salt bytea;
+begin
+  -- 글쓴이 자신의 방문은 세지 않는다.
+  if public.is_owner() then
+    return;
+  end if;
+
+  if p_path is null or p_path not like '/%' or length(p_path) > 300 then
+    raise exception '잘못된 경로입니다.';
+  end if;
+
+  if p_client is null or length(p_client) > 1000 then
+    raise exception '잘못된 방문 정보입니다.';
+  end if;
+
+  if p_referrer_host is not null and length(p_referrer_host) > 255 then
+    p_referrer_host := null;
+  end if;
+
+  -- 도배 방지: 사이트 전체에서 1분에 300건까지만 기록하고 넘치면 조용히 버린다.
+  if (select count(*) from public.page_views where viewed_at > now() - interval '1 minute') >= 300 then
+    return;
+  end if;
+
+  insert into public.page_view_salts (day) values (v_day) on conflict (day) do nothing;
+  select salt into v_salt from public.page_view_salts where day = v_day;
+  delete from public.page_view_salts where day < v_day;
+
+  insert into public.page_views (path, visitor_hash, referrer_host)
+  values (
+    p_path,
+    left(encode(digest(v_salt || convert_to(p_client, 'UTF8'), 'sha256'), 'hex'), 32),
+    p_referrer_host
+  );
+
+  -- 400일이 지난 기록은 지운다. viewed_at 인덱스로 찾으므로 지울 게 없으면 거의 공짜다.
+  delete from public.page_views where viewed_at < now() - interval '400 days';
+end;
+$$;
+
+revoke all on function public.record_page_view(text, text, text) from public;
+grant execute on function public.record_page_view(text, text, text) to anon, authenticated;
+
+-- 통계 함수는 호출자 권한(security invoker)으로 돈다 — page_views 의 RLS 가
+-- 글쓴이 외에는 행을 하나도 보여 주지 않으므로 다른 사람이 불러도 빈 결과다.
+-- 날짜는 서울 기준으로 나눈다. p_days 는 1~400 으로 자른다.
+
+create or replace function public.page_view_daily(p_days integer)
+returns table (day date, views bigint, visitors bigint)
+language sql
+stable
+set search_path = ''
+as $$
+  select
+    (v.viewed_at at time zone 'Asia/Seoul')::date as day,
+    count(*) as views,
+    count(distinct v.visitor_hash) as visitors
+  from public.page_views v
+  where v.viewed_at >= (
+    ((now() at time zone 'Asia/Seoul')::date - (least(greatest(p_days, 1), 400) - 1))::timestamp
+      at time zone 'Asia/Seoul'
+  )
+  group by 1
+  order by 1;
+$$;
+
+create or replace function public.page_view_top_paths(p_days integer, p_limit integer)
+returns table (path text, views bigint, visitors bigint)
+language sql
+stable
+set search_path = ''
+as $$
+  select v.path, count(*) as views, count(distinct v.visitor_hash) as visitors
+  from public.page_views v
+  where v.viewed_at >= (
+    ((now() at time zone 'Asia/Seoul')::date - (least(greatest(p_days, 1), 400) - 1))::timestamp
+      at time zone 'Asia/Seoul'
+  )
+  group by v.path
+  order by views desc, v.path
+  limit least(greatest(p_limit, 1), 100);
+$$;
+
+create or replace function public.page_view_top_referrers(p_days integer, p_limit integer)
+returns table (referrer_host text, views bigint, visitors bigint)
+language sql
+stable
+set search_path = ''
+as $$
+  select v.referrer_host, count(*) as views, count(distinct v.visitor_hash) as visitors
+  from public.page_views v
+  where v.referrer_host is not null
+    and v.viewed_at >= (
+      ((now() at time zone 'Asia/Seoul')::date - (least(greatest(p_days, 1), 400) - 1))::timestamp
+        at time zone 'Asia/Seoul'
+    )
+  group by v.referrer_host
+  order by views desc, v.referrer_host
+  limit least(greatest(p_limit, 1), 100);
+$$;
+
+revoke all on function public.page_view_daily(integer) from public;
+grant execute on function public.page_view_daily(integer) to authenticated;
+revoke all on function public.page_view_top_paths(integer, integer) from public;
+grant execute on function public.page_view_top_paths(integer, integer) to authenticated;
+revoke all on function public.page_view_top_referrers(integer, integer) from public;
+grant execute on function public.page_view_top_referrers(integer, integer) to authenticated;
+
+-- ---------------------------------------------------------------------------
 -- 글쓴이 판별
 -- ---------------------------------------------------------------------------
 -- 'authenticated' 역할만으로는 글쓴이라고 볼 수 없다 — 가입이 열려 있으면
@@ -482,6 +628,8 @@ alter table public.profile  enable row level security;
 alter table public.site_settings enable row level security;
 alter table public.books    enable row level security;
 alter table public.comment_delete_failures enable row level security;
+alter table public.page_views enable row level security;
+alter table public.page_view_salts enable row level security;
 
 -- 2026-10-30 부터 Supabase 는 public 에 새로 만든 테이블에 Data API 권한을
 -- 자동으로 주지 않는다. 새 프로젝트에 이 스크립트를 처음 실행해도 동작하도록
@@ -508,13 +656,19 @@ grant select, insert, update on public.site_settings to authenticated;
 grant select on public.books to anon;
 grant select, insert, update, delete on public.books to authenticated;
 
+-- 방문 기록은 anon 이 record_page_view 로만 쓴다. 읽기는 글쓴이만(아래 정책).
+-- 소금은 record_page_view 만 다룬다. 정책도 두지 않는다.
+revoke all on public.page_views from anon;
+revoke all on public.page_view_salts from anon, authenticated;
+grant select on public.page_views to authenticated;
+
 grant select on public.comments_public to anon, authenticated;
 -- posts_list 는 security_invoker 뷰라 실제로 보이는 행은 posts 의 RLS 가 정한다.
 grant select on public.posts_list to anon, authenticated;
 
 grant select, insert, update, delete
   on public.menus, public.nav_items, public.posts, public.comments, public.profile, public.books,
-     public.site_settings to service_role;
+     public.site_settings, public.page_views to service_role;
 grant select on public.comments_public, public.posts_list to service_role;
 
 drop policy if exists "anyone_reads_menus" on public.menus;
@@ -578,6 +732,10 @@ create policy "owner_reads_comments" on public.comments
 drop policy if exists "owner_deletes_comments" on public.comments;
 create policy "owner_deletes_comments" on public.comments
   for delete to authenticated using ((select public.is_owner()));
+
+drop policy if exists "owner_reads_page_views" on public.page_views;
+create policy "owner_reads_page_views" on public.page_views
+  for select to authenticated using ((select public.is_owner()));
 
 -- ---------------------------------------------------------------------------
 -- 글 사진 스토리지

@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { ThemeProvider } from '~/components/theme/ThemeProvider';
 import { Header } from '~/components/header/Header';
 import { Footer } from '~/components/header/Footer';
+import { VisitorTracker } from '~/components/analytics/VisitorTracker';
 import { getSiteTitle } from '~/lib/site';
 import './globals.css';
 
@@ -54,12 +55,17 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const nonce = (await headers()).get('x-nonce') ?? undefined;
 
   return (
-    <html lang="ko" className={`${latinFont.variable} ${hangulFont.variable} ${brandFont.variable}`} suppressHydrationWarning>
+    <html
+      lang="ko"
+      className={`${latinFont.variable} ${hangulFont.variable} ${brandFont.variable}`}
+      suppressHydrationWarning
+    >
       <body>
         <ThemeProvider nonce={nonce}>
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />
+          <VisitorTracker />
         </ThemeProvider>
       </body>
     </html>

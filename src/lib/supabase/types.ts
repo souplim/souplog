@@ -230,6 +230,27 @@ export interface Database {
         };
         Returns: boolean;
       };
+      record_page_view: {
+        Args: {
+          p_path: string;
+          p_client: string;
+          p_referrer_host: string | null;
+        };
+        Returns: undefined;
+      };
+      page_view_daily: {
+        Args: { p_days: number };
+        // `day` is a Postgres date (`YYYY-MM-DD`, Seoul); counts are bigint but fit a number.
+        Returns: { day: string; views: number; visitors: number }[];
+      };
+      page_view_top_paths: {
+        Args: { p_days: number; p_limit: number };
+        Returns: { path: string; views: number; visitors: number }[];
+      };
+      page_view_top_referrers: {
+        Args: { p_days: number; p_limit: number };
+        Returns: { referrer_host: string; views: number; visitors: number }[];
+      };
       search_posts: {
         Args: {
           p_query: string;

@@ -9,4 +9,5 @@ export const ADMIN_LINKS: readonly AdminLink[] = [
   { href: '/admin/books/new', label: '책 추가' },
   { href: '/admin/menus', label: '메뉴 관리' },
   { href: '/admin/about', label: 'About 수정' },
+  { href: '/admin/stats', label: '방문 통계' },
 ];

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Moirai_One } from 'next/font/google';
 import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
 import { ThemeProvider } from '~/components/theme/ThemeProvider';
@@ -11,6 +12,17 @@ import { getSiteTitle } from '~/lib/site';
 // Served from /_next/static/media, so `font-src 'self'` still holds.
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import './globals.css';
+
+// The header's site title only. Google serves Moirai One's Hangul as
+// unicode-range slices, so the browser fetches just the glyphs the title uses;
+// preload is off because next/font can only preload the Latin subset.
+// Self-hosted under /_next/static/media, so `font-src 'self'` still holds.
+const brandFont = Moirai_One({
+  weight: '400',
+  display: 'swap',
+  preload: false,
+  variable: '--font-brand-face',
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   const siteTitle = await getSiteTitle();
@@ -28,7 +40,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const nonce = (await headers()).get('x-nonce') ?? undefined;
 
   return (
-    <html lang="ko" suppressHydrationWarning>
+    <html lang="ko" className={brandFont.variable} suppressHydrationWarning>
       <body>
         <ThemeProvider nonce={nonce}>
           <Header />

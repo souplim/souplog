@@ -24,6 +24,8 @@
   --color-paper: oklch(100% 0 0);
 
   --font-body: 'Pretendard Variable', Pretendard, -apple-system, sans-serif;
+  /* 헤더의 블로그 제목 전용 — --font-brand-face는 app/layout.tsx의 next/font가 정의한다 */
+  --font-brand: var(--font-brand-face), var(--font-body);
   --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
 
   /* 로드하는 굵기(400/600)만 쓴다 — v1의 700은 합성 볼드였다. */

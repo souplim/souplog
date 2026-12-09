@@ -1,10 +1,13 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { Library, NotepadText } from 'lucide-react';
 import type { ProfileFact, ProfileLink } from '~/lib/profile-fields';
 import { EditIconLink } from '~/components/owner/OwnerActions';
 import { PostContent } from '~/components/post/PostContent';
 import { Button } from '~/components/ui/button';
 import { ProfileLinks } from './ProfileLinks';
+
+/** Both hero links share the blog's accent colour; neither one is the main action. */
+const HERO_LINK_CLASS = 'bg-[var(--color-accent)] text-[var(--color-bg)] hover:bg-[var(--color-accent)]/85';
 
 export interface HeroLink {
   href: string;
@@ -87,15 +90,18 @@ export function AboutHero({
           )}
 
           <div className="mt-[var(--space-lg)] flex flex-wrap gap-[var(--space-2xs)]">
-            <Button asChild size="lg">
+            <Button asChild size="lg" className={HERO_LINK_CLASS}>
               <Link href={primaryLink.href}>
+                <NotepadText />
                 {primaryLink.label}
-                <ArrowRight />
               </Link>
             </Button>
             {secondaryLink && (
-              <Button asChild size="lg" variant="outline">
-                <Link href={secondaryLink.href}>{secondaryLink.label}</Link>
+              <Button asChild size="lg" className={HERO_LINK_CLASS}>
+                <Link href={secondaryLink.href}>
+                  <Library />
+                  {secondaryLink.label}
+                </Link>
               </Button>
             )}
           </div>

@@ -23,7 +23,11 @@
   /* PDF 미리 보기 쪽 바탕 — 문서는 종이라서 다크 모드에서도 희다 */
   --color-paper: oklch(100% 0 0);
 
-  --font-body: 'Pretendard Variable', Pretendard, -apple-system, sans-serif;
+  /*
+   * 본문·UI — 영문은 Roboto, 한글은 Noto Sans KR. Roboto에 한글 글리프가 없어서
+   * 한글은 자연히 다음 서체로 넘어간다. 두 --font-*-face는 app/layout.tsx의 next/font가 정의한다.
+   */
+  --font-body: var(--font-latin-face), var(--font-hangul-face), -apple-system, sans-serif;
   /* 헤더의 블로그 제목 전용 — --font-brand-face는 app/layout.tsx의 next/font가 정의한다 */
   --font-brand: var(--font-brand-face), var(--font-body);
   --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;

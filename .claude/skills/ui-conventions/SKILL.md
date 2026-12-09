@@ -78,7 +78,7 @@ description: souplog에서 페이지·컴포넌트·스타일을 만들거나 �
 
 ## 글꼴
 
-- 본문과 UI는 Pretendard dynamic-subset 하나만 쓴다(`app/layout.tsx`). 전체 폰트를 미리 받지 않는다.
+- 본문과 UI는 영문 Roboto, 한글 Noto Sans KR이다(`app/layout.tsx`의 `next/font/google`, `--font-body` 토큰). 둘 다 가변 폰트이고 `preload: false`라 페이지가 쓰는 글자 조각만 받는다. lba·qu4w도 같은 조합을 쓴다.
 - 예외는 헤더의 블로그 제목 하나다. `next/font/google`의 Moirai One(400 하나)을 `--font-brand` 토큰으로 쓴다. 굵기가 하나뿐이라 `font-normal`로 둔다. 제목 옆에 아이콘을 달지 않는다.
 - 그 밖에는 새 글꼴을 추가하지 않는다.
 

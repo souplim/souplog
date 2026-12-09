@@ -63,16 +63,23 @@ function yearOf(date: string): number {
   return Number(date.slice(0, 4));
 }
 
+export type SortDirection = 'asc' | 'desc';
+
 /**
- * The most recently finished book first, so it's the one in view before the
- * shelf scrolls. Books whose finish date was never recorded go last.
+ * Orders books by finish date — most recent first by default, or the earliest
+ * first with `'asc'` so the shelf reads in the order the books were finished.
+ * Books whose finish date was never recorded go last either way.
  */
-export function sortByFinishedDate<T extends { finished_at: string | null }>(books: readonly T[]): T[] {
+export function sortByFinishedDate<T extends { finished_at: string | null }>(
+  books: readonly T[],
+  direction: SortDirection = 'desc',
+): T[] {
   return books.toSorted((a, b) => {
     if (a.finished_at === b.finished_at) return 0;
     if (a.finished_at === null) return 1;
     if (b.finished_at === null) return -1;
-    return b.finished_at.localeCompare(a.finished_at);
+    const byDate = a.finished_at.localeCompare(b.finished_at);
+    return direction === 'asc' ? byDate : -byDate;
   });
 }
 

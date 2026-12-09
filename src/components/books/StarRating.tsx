@@ -31,15 +31,17 @@ export function starFill(rating: number, index: number): number {
 
 interface StarRatingProps {
   rating: number;
+  /** `sm` fits under a cover on the shelf. */
+  size?: 'sm' | 'md';
   className?: string;
 }
 
 /** Read-only stars; the form has its own input. */
-export function StarRating({ rating, className }: StarRatingProps) {
+export function StarRating({ rating, size = 'md', className }: StarRatingProps) {
   return (
     <span className={cn('inline-flex items-center gap-0.5', className)} role="img" aria-label={`별점 ${rating}점`}>
       {Array.from({ length: MAX_RATING }, (_, index) => (
-        <StarGlyph key={index} fill={starFill(rating, index)} className="size-4" />
+        <StarGlyph key={index} fill={starFill(rating, index)} className={size === 'sm' ? 'size-3' : 'size-4'} />
       ))}
     </span>
   );

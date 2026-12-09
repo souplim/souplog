@@ -17,6 +17,7 @@ import { getNavLabel, getPageHeading } from '~/lib/menus';
 import { PageEyebrow, PageTitle } from '~/components/page/PageHeading';
 import { BookShelf } from '~/components/books/BookShelf';
 import { ShelfSummary } from '~/components/books/ShelfSummary';
+import { StarRating } from '~/components/books/StarRating';
 import { Button } from '~/components/ui/button';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -42,7 +43,10 @@ export default async function BooksPage({ searchParams }: BooksPageProps) {
   // The sections below follow the year picked in the summary.
   const booksInYear = books.filter((book) => summaryYearOf(book) === summaryYear);
   const reading = booksInYear.filter((book) => book.status === 'reading');
-  const finished = sortByFinishedDate(booksInYear.filter((book) => book.status === 'done'));
+  const finished = sortByFinishedDate(
+    booksInYear.filter((book) => book.status === 'done'),
+    'asc',
+  );
   const wishlist = booksInYear.filter((book) => book.status === 'want');
 
   return (
@@ -90,7 +94,10 @@ export default async function BooksPage({ searchParams }: BooksPageProps) {
           count={finished.length}
           empty={`${summaryYear}년에 다 읽은 책이 없어요.`}
         >
-          <BookShelf books={finished} />
+          <BookShelf
+            books={finished}
+            renderNote={(book) => (book.rating ? <StarRating rating={book.rating} size="sm" /> : null)}
+          />
         </ShelfSection>
 
         <ShelfSection

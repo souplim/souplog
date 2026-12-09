@@ -87,6 +87,14 @@ describe('sortByFinishedDate', () => {
     const sorted = sortByFinishedDate([book('a', null), book('b', '2026-09-01')]);
     expect(sorted.map((entry) => entry.id)).toEqual(['b', 'a']);
   });
+
+  it('puts the earliest finished book first when asked for ascending order', () => {
+    const sorted = sortByFinishedDate(
+      [book('a', '2026-09-01'), book('b', null), book('c', '2026-01-15'), book('d', '2026-03-01')],
+      'asc',
+    );
+    expect(sorted.map((entry) => entry.id)).toEqual(['c', 'd', 'a', 'b']);
+  });
 });
 
 describe('monthlyFinishedCounts', () => {

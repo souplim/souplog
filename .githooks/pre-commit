@@ -1,0 +1,14 @@
+#!/bin/sh
+# 스테이징된 파일만 Prettier로 검사한다. CI의 `pnpm format:check`와 같은 규칙이다.
+# 고치려면: pnpm format (또는 pnpm exec prettier --write <파일>) 후 다시 git add
+
+if [ -z "$(git diff --cached --name-only --diff-filter=ACMR)" ]; then
+  exit 0
+fi
+
+if ! git diff --cached --name-only -z --diff-filter=ACMR \
+  | xargs -0 pnpm exec prettier --check --ignore-unknown --no-error-on-unmatched-pattern; then
+  echo ""
+  echo "포맷이 맞지 않는 파일이 있어 커밋을 멈췄습니다. pnpm format으로 고친 뒤 다시 git add 하세요."
+  exit 1
+fi

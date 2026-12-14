@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
-    "pdfjs:assets": "node scripts/copy-pdfjs-assets.mjs"
+    "pdfjs:assets": "node scripts/copy-pdfjs-assets.mjs",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
     "@aiden0z/pptx-renderer": "1.4.0",

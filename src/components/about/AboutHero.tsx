@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { Library, NotepadText } from 'lucide-react';
 import type { ProfileFact, ProfileLink } from '~/lib/profile-fields';
-import { EditIconLink } from '~/components/owner/OwnerActions';
 import { PostContent } from '~/components/post/PostContent';
 import { Button } from '~/components/ui/button';
 import { ProfileLinks } from './ProfileLinks';
@@ -25,7 +24,6 @@ interface AboutHeroProps {
   content: string;
   primaryLink: HeroLink;
   secondaryLink: HeroLink | null;
-  isOwner: boolean;
 }
 
 /**
@@ -41,16 +39,12 @@ export function AboutHero({
   content,
   primaryLink,
   secondaryLink,
-  isOwner,
 }: AboutHeroProps) {
   return (
     <section aria-labelledby="about-hero-heading" className="pt-[var(--space-xl)] pb-[var(--space-section)]">
       <div className="mx-auto max-w-[var(--page-width)] px-4 sm:px-6">
         <div className="max-w-[var(--content-width)]">
-          <div className="flex items-center gap-[var(--space-2xs)]">
-            <p className="text-xs font-semibold text-accent-foreground">{eyebrow}</p>
-            {isOwner && <EditIconLink href="/admin/about" size="icon-xs" />}
-          </div>
+          <p className="text-xs font-semibold text-accent-foreground">{eyebrow}</p>
 
           <h1
             id="about-hero-heading"

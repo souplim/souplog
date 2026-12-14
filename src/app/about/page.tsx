@@ -47,6 +47,21 @@ interface StepLabels {
   stats: string | null;
 }
 
+/** Each step's verb, as it reads mid-sentence (`읽고`) and at the end (`읽습니다`). */
+const STEP_VERBS: Readonly<Record<string, { linking: string; final: string }>> = {
+  books: { linking: '읽고', final: '읽습니다' },
+  posts: { linking: '쓰고', final: '씁니다' },
+  stats: { linking: '보고', final: '봅니다' },
+};
+
+/** Names only the steps that are shown, so a hidden page drops out of the heading too. */
+function stepsHeading(steps: readonly AboutStep[]): string {
+  const verbs = steps.map((step) => STEP_VERBS[step.key]).filter((verb) => verb !== undefined);
+  const last = verbs.at(-1);
+  if (!last) return '';
+  return [...verbs.slice(0, -1).map((verb) => verb.linking), last.final].join(', ');
+}
+
 function buildSteps(summary: AboutSummary<Book>, latestPost: PostSummary | undefined, labels: StepLabels): AboutStep[] {
   const steps: (AboutStep | null)[] = [
     labels.books
@@ -70,7 +85,7 @@ function buildSteps(summary: AboutSummary<Book>, latestPost: PostSummary | undef
     labels.stats
       ? {
           key: 'stats',
-          title: '센다',
+          title: '본다',
           description: '국가 통계로 여성의 일과 삶이 어떻게 달라지는지 숫자로 들여다봅니다.',
           preview: <p className="text-sm text-muted-foreground">출처 KOSIS 국가통계포털</p>,
           href: '/stats',
@@ -153,6 +168,7 @@ export default async function AboutPage() {
   };
   const menuNameById = new Map(menus.map((menu) => [menu.id, menu.name]));
   const recentPosts = posts.slice(0, RECENT_POST_COUNT);
+  const steps = buildSteps(summary, posts[0], labels);
 
   return (
     // Bands after the hero alternate their background, however many of the optional ones are shown.
@@ -166,11 +182,10 @@ export default async function AboutPage() {
         content={profile.content}
         primaryLink={{ href: '/posts', label: '글 읽으러 가기' }}
         secondaryLink={labels.books ? { href: '/books', label: `${labels.books} 보기` } : null}
-        isOwner={isOwner}
       />
 
-      <AboutSection id="about-steps" eyebrow="이 블로그에서는" heading="읽고, 쓰고, 셉니다">
-        <AboutSteps steps={buildSteps(summary, posts[0], labels)} />
+      <AboutSection id="about-steps" eyebrow="이 블로그에서는" heading={stepsHeading(steps)}>
+        <AboutSteps steps={steps} />
       </AboutSection>
 
       {recentPosts.length > 0 && (

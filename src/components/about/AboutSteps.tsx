@@ -13,14 +13,14 @@ export interface AboutStep {
 }
 
 /**
- * Numbered steps, one per part of the blog. Each is a quiet column split off
- * by a rule on top, with the number in the accent colour as its only marker.
+ * Numbered steps, one per part of the blog. Each sits in a bordered card, like
+ * `PostCard`, with the number in the accent colour as its only marker.
  */
 export function AboutSteps({ steps }: { steps: readonly AboutStep[] }) {
   return (
-    <ol className="grid gap-[var(--space-lg)] md:grid-cols-3 md:gap-[var(--space-md)]">
+    <ol className="grid gap-[var(--space-sm)] md:grid-cols-3">
       {steps.map((step, index) => (
-        <li key={step.key} className="flex flex-col border-t border-border-strong pt-[var(--space-sm)]">
+        <li key={step.key} className="flex flex-col rounded-xl border border-border bg-card p-[var(--space-md)]">
           <span className="text-xs font-semibold text-accent-foreground tabular-nums">
             {String(index + 1).padStart(2, '0')}
           </span>

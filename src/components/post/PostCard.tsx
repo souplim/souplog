@@ -5,8 +5,6 @@ import { formatDate } from '~/lib/date';
 import { getPostImageUrl } from '~/lib/images';
 import type { PostSummary } from '~/lib/supabase/types';
 import { Badge } from '~/components/ui/badge';
-import { EditIconLink } from '~/components/owner/OwnerActions';
-import { DeletePostButton } from './DeletePostButton';
 
 /** Two columns from `sm` up, inside the 64rem page container. */
 const COVER_SIZES = '(min-width: 40rem) 32rem, 100vw';
@@ -26,7 +24,7 @@ interface PostCardProps {
  */
 export function PostCard({ post, menuName, isOwner = false, isPriority = false }: PostCardProps) {
   const href = `/posts/${post.slug}`;
-  const hasFooter = isOwner || post.image_count > 0 || post.attachment_count > 0;
+  const hasFooter = post.image_count > 0 || post.attachment_count > 0;
 
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors duration-[var(--duration-fast)] hover:border-border-strong has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring/50">
@@ -62,13 +60,6 @@ export function PostCard({ post, menuName, isOwner = false, isPriority = false }
           <div className="mt-auto flex items-center gap-3 pt-4 text-xs text-muted-foreground">
             <PostCardCount icon={ImageIcon} count={post.image_count} label="사진" unit="장" />
             <PostCardCount icon={Paperclip} count={post.attachment_count} label="첨부 파일" unit="개" />
-
-            {isOwner && (
-              <div className="relative z-10 ml-auto flex shrink-0 items-center gap-1">
-                <EditIconLink href={`/admin/posts/${post.id}/edit`} />
-                <DeletePostButton postId={post.id} />
-              </div>
-            )}
           </div>
         )}
       </div>

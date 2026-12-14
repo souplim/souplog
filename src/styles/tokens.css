@@ -25,7 +25,7 @@
   --color-medal-gold: oklch(80% 0.17 82);
   --color-medal-silver: oklch(80% 0.025 250);
   --color-medal-bronze: oklch(66% 0.13 50);
-  --color-medal-ink: oklch(24% 0.04 70);
+  --color-medal-ink: oklch(100% 0 0);
   /* PDF 미리 보기 쪽 바탕 — 문서는 종이라서 다크 모드에서도 희다 */
   --color-paper: oklch(100% 0 0);
 
@@ -136,7 +136,7 @@
   --color-medal-gold: oklch(80% 0.16 82);
   --color-medal-silver: oklch(80% 0.025 250);
   --color-medal-bronze: oklch(68% 0.12 50);
-  --color-medal-ink: oklch(22% 0.04 70);
+  --color-medal-ink: oklch(100% 0 0);
   --color-paper: oklch(100% 0 0);
 
   --shadow-raised: 0 1px 2px oklch(0% 0 0 / 0.4), 0 16px 40px oklch(0% 0 0 / 0.5);

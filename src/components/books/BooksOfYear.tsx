@@ -1,8 +1,9 @@
 import Link from 'next/link';
+import { cn } from 'cn';
 import type { RankedBook } from '~/lib/book-of-year';
 import type { Book } from '~/lib/supabase/types';
 import { BookCover } from './BookCover';
-import { BookMedal } from './BookMedal';
+import { MEDAL_COLORS } from './BookMedal';
 
 interface BooksOfYearProps {
   ranked: RankedBook<Book>[];
@@ -47,10 +48,21 @@ export function BooksOfYear({ ranked }: BooksOfYearProps) {
                   isPriority
                 />
               </Link>
+              {/* The step itself wears the place's medal colour, with the place printed on it. */}
               <div
-                className={`mt-[var(--space-2xs)] flex justify-center rounded-t-xs border border-b-0 border-border bg-muted pt-[var(--space-3xs)] ${place.height}`}
+                className={cn(
+                  'relative mt-[var(--space-2xs)] flex justify-center rounded-t-xs pt-[var(--space-2xs)] text-[var(--color-medal-ink)]',
+                  MEDAL_COLORS[rank],
+                  place.height,
+                )}
               >
-                <BookMedal rank={rank} />
+                <span
+                  className="font-heading text-[length:var(--text-lg)] leading-none font-semibold tabular-nums"
+                  aria-hidden="true"
+                >
+                  {rank}
+                </span>
+                <span className="sr-only">올해의 책 {rank}위</span>
               </div>
             </div>
             <div className="w-24 border-t border-border px-1 pt-[var(--space-2xs)] text-center sm:w-34 sm:px-[var(--space-xs)]">

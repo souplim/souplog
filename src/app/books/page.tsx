@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Plus } from 'lucide-react';
 import { getCurrentUser } from '~/lib/auth';
+import { booksOfYearFor, ranksByBook } from '~/lib/book-of-year';
 import {
   BOOK_STATUS_LABELS,
   daysSince,
@@ -12,10 +13,11 @@ import {
   summaryYears,
   todayInSeoul,
 } from '~/lib/book-shelf';
-import { getBooks } from '~/lib/books';
+import { getBookOfYearPicks, getBooks } from '~/lib/books';
 import { getNavLabel, getPageHeading } from '~/lib/menus';
 import { PageEyebrow, PageTitle } from '~/components/page/PageHeading';
 import { BookShelf } from '~/components/books/BookShelf';
+import { BooksOfYear } from '~/components/books/BooksOfYear';
 import { ShelfSummary } from '~/components/books/ShelfSummary';
 import { StarRating } from '~/components/books/StarRating';
 import { Button } from '~/components/ui/button';
@@ -30,8 +32,9 @@ interface BooksPageProps {
 }
 
 export default async function BooksPage({ searchParams }: BooksPageProps) {
-  const [books, user, params, heading] = await Promise.all([
+  const [books, picks, user, params, heading] = await Promise.all([
     getBooks(),
+    getBookOfYearPicks(),
     getCurrentUser(),
     searchParams,
     getPageHeading('books'),
@@ -48,6 +51,8 @@ export default async function BooksPage({ searchParams }: BooksPageProps) {
     'asc',
   );
   const wishlist = booksInYear.filter((book) => book.status === 'want');
+  const ranks = ranksByBook(picks);
+  const booksOfYear = booksOfYearFor(picks, books, summaryYear);
 
   return (
     <div className="mx-auto max-w-[var(--page-width)] px-4 py-[var(--space-xl)] sm:px-6">
@@ -75,18 +80,13 @@ export default async function BooksPage({ searchParams }: BooksPageProps) {
       </div>
 
       <div className="mt-[var(--space-xl)] space-y-[var(--space-section)]">
-        <ShelfSection
-          id="reading"
-          title={BOOK_STATUS_LABELS.reading}
-          count={reading.length}
-          empty={`${summaryYear}년에 읽기 시작한 책이 없어요.`}
-        >
-          <BookShelf
-            books={reading}
-            renderNote={(book) => (book.started_at ? `${daysSince(book.started_at, today)}일째` : null)}
-            isPriority
-          />
-        </ShelfSection>
+        {/* Same order as the summary's counts: the year's best, then what was read, then the rest.
+            A year without picks has nothing to show; the picker lives on each finished book's page. */}
+        {booksOfYear.length > 0 && (
+          <ShelfSection id="best" title="올해의 책" count={booksOfYear.length} empty="">
+            <BooksOfYear ranked={booksOfYear} />
+          </ShelfSection>
+        )}
 
         <ShelfSection
           id="finished"
@@ -96,7 +96,22 @@ export default async function BooksPage({ searchParams }: BooksPageProps) {
         >
           <BookShelf
             books={finished}
+            ranks={ranks}
+            // The first covers on screen load eagerly: the podium's when there is one, otherwise this row's.
+            isPriority={booksOfYear.length === 0}
             renderNote={(book) => (book.rating ? <StarRating rating={book.rating} size="sm" /> : null)}
+          />
+        </ShelfSection>
+
+        <ShelfSection
+          id="reading"
+          title={BOOK_STATUS_LABELS.reading}
+          count={reading.length}
+          empty={`${summaryYear}년에 읽기 시작한 책이 없어요.`}
+        >
+          <BookShelf
+            books={reading}
+            renderNote={(book) => (book.started_at ? `${daysSince(book.started_at, today)}일째` : null)}
           />
         </ShelfSection>
 
@@ -104,7 +119,7 @@ export default async function BooksPage({ searchParams }: BooksPageProps) {
           id="wishlist"
           title={BOOK_STATUS_LABELS.want}
           count={wishlist.length}
-          empty={`${summaryYear}년에 꽂아둔 읽고 싶은 책이 없어요.`}
+          empty={`${summaryYear}년에 꽂아둔 읽을 책이 없어요.`}
         >
           <BookShelf books={wishlist} />
         </ShelfSection>

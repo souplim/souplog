@@ -286,6 +286,87 @@ alter table public.books drop constraint if exists books_current_page_within_tot
 alter table public.books drop column if exists current_page;
 
 -- ---------------------------------------------------------------------------
+-- 올해의 책 (해마다 1·2·3위)
+-- ---------------------------------------------------------------------------
+-- 한 해의 한 순위에는 책 한 권, 한 책은 한 해에 순위 하나만 갖는다.
+-- 해는 책의 다 읽은 날(finished_at)의 연도다. 고르고 바꾸는 일은
+-- set_book_of_year 가 한 트랜잭션에서 하고, 책이 '읽은 책'에서 빠지거나
+-- 다 읽은 해가 바뀌면 아래 트리거가 순위를 걷어낸다.
+
+create table if not exists public.books_of_year (
+  year       integer not null check (year between 1900 and 2999),
+  rank       smallint not null check (rank between 1 and 3),
+  book_id    uuid not null references public.books (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (year, rank),
+  constraint books_of_year_one_rank_per_book unique (year, book_id)
+);
+
+create index if not exists books_of_year_book_idx on public.books_of_year (book_id);
+
+-- 호출자 권한으로 돈다 — 쓰기는 books_of_year 의 RLS(글쓴이만)가 막는다.
+-- p_rank 가 null 이면 그 책의 순위를 지운다. 이미 그 순위에 있던 다른 책은 밀려난다.
+create or replace function public.set_book_of_year(p_book_id uuid, p_rank smallint)
+returns void
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  v_year integer;
+begin
+  if not public.is_owner() then
+    raise exception '권한이 없습니다.';
+  end if;
+
+  if p_rank is not null and p_rank not between 1 and 3 then
+    raise exception '순위는 1위부터 3위까지입니다.';
+  end if;
+
+  select extract(year from b.finished_at)::integer
+    into v_year
+    from public.books b
+   where b.id = p_book_id and b.status = 'done';
+
+  if v_year is null then
+    raise exception '다 읽은 날이 적힌 읽은 책만 올해의 책으로 고를 수 있습니다.';
+  end if;
+
+  delete from public.books_of_year
+   where book_id = p_book_id
+      or (year = v_year and rank = p_rank);
+
+  if p_rank is not null then
+    insert into public.books_of_year (year, rank, book_id) values (v_year, p_rank, p_book_id);
+  end if;
+end;
+$$;
+
+revoke all on function public.set_book_of_year(uuid, smallint) from public;
+grant execute on function public.set_book_of_year(uuid, smallint) to authenticated;
+
+-- 읽은 책이 아니게 되거나 다 읽은 해가 바뀌면 예전 해의 순위는 더 맞지 않는다.
+create or replace function public.clear_stale_book_of_year()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.status <> 'done'
+     or new.finished_at is null
+     or extract(year from new.finished_at) is distinct from extract(year from old.finished_at) then
+    delete from public.books_of_year where book_id = new.id;
+  end if;
+  return null;
+end;
+$$;
+
+drop trigger if exists books_clear_stale_book_of_year on public.books;
+create trigger books_clear_stale_book_of_year
+  after update of status, finished_at on public.books
+  for each row execute function public.clear_stale_book_of_year();
+
+-- ---------------------------------------------------------------------------
 -- updated_at 자동 갱신
 -- ---------------------------------------------------------------------------
 
@@ -627,6 +708,7 @@ alter table public.comments enable row level security;
 alter table public.profile  enable row level security;
 alter table public.site_settings enable row level security;
 alter table public.books    enable row level security;
+alter table public.books_of_year enable row level security;
 alter table public.comment_delete_failures enable row level security;
 alter table public.page_views enable row level security;
 alter table public.page_view_salts enable row level security;
@@ -656,6 +738,9 @@ grant select, insert, update on public.site_settings to authenticated;
 grant select on public.books to anon;
 grant select, insert, update, delete on public.books to authenticated;
 
+grant select on public.books_of_year to anon;
+grant select, insert, update, delete on public.books_of_year to authenticated;
+
 -- 방문 기록은 anon 이 record_page_view 로만 쓴다. 읽기는 글쓴이만(아래 정책).
 -- 소금은 record_page_view 만 다룬다. 정책도 두지 않는다.
 revoke all on public.page_views from anon;
@@ -668,7 +753,7 @@ grant select on public.posts_list to anon, authenticated;
 
 grant select, insert, update, delete
   on public.menus, public.nav_items, public.posts, public.comments, public.profile, public.books,
-     public.site_settings, public.page_views to service_role;
+     public.books_of_year, public.site_settings, public.page_views to service_role;
 grant select on public.comments_public, public.posts_list to service_role;
 
 drop policy if exists "anyone_reads_menus" on public.menus;
@@ -711,6 +796,19 @@ create policy "public_books_are_readable" on public.books
 
 drop policy if exists "owner_writes_books" on public.books;
 create policy "owner_writes_books" on public.books
+  for all to authenticated using ((select public.is_owner())) with check ((select public.is_owner()));
+
+-- 순위는 그 책이 보이는 사람에게만 보인다 — 숨긴 책이 몇 위였는지도 드러내지 않는다.
+drop policy if exists "public_books_of_year_are_readable" on public.books_of_year;
+create policy "public_books_of_year_are_readable" on public.books_of_year
+  for select to anon, authenticated
+  using (
+    (select public.is_owner())
+    or exists (select 1 from public.books b where b.id = book_id and b.is_public)
+  );
+
+drop policy if exists "owner_writes_books_of_year" on public.books_of_year;
+create policy "owner_writes_books_of_year" on public.books_of_year
   for all to authenticated using ((select public.is_owner())) with check ((select public.is_owner()));
 
 drop policy if exists "public_posts_are_readable" on public.posts;

@@ -1,4 +1,4 @@
-import { monthlyFinishedCounts, statusCountsInYear } from '~/lib/book-shelf';
+import { BOOK_STATUS_LABELS, monthlyFinishedCounts, statusCountsInYear } from '~/lib/book-shelf';
 import type { Book } from '~/lib/supabase/types';
 
 import { MonthlyFinishedChart } from './MonthlyFinishedChart';
@@ -28,9 +28,9 @@ export function ShelfSummary({ books, year, years, currentYear }: ShelfSummaryPr
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-[var(--space-sm)] gap-y-[var(--space-md)] rounded-xl border border-border bg-card p-[var(--space-md)]">
       <dl className="flex flex-wrap items-end gap-x-[var(--space-md)] gap-y-[var(--space-xs)]">
-        <SummaryLink href="#finished" label="읽은 책" count={counts.done} />
-        <SummaryLink href="#reading" label="읽는 중" count={counts.reading} />
-        <SummaryLink href="#wishlist" label="읽고 싶은" count={counts.want} />
+        <SummaryLink href="#finished" label={BOOK_STATUS_LABELS.done} count={counts.done} />
+        <SummaryLink href="#reading" label={BOOK_STATUS_LABELS.reading} count={counts.reading} />
+        <SummaryLink href="#wishlist" label={BOOK_STATUS_LABELS.want} count={counts.want} />
       </dl>
 
       {/* With one year there is nothing to pick, but the counts still need their year. */}

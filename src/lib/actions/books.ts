@@ -3,9 +3,18 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireUser } from '~/lib/auth';
+import { isBookOfYearRank } from '~/lib/book-of-year';
 import type { BookSearchResult } from '~/lib/book-search';
 import { applyStatusChange, BOOK_STATUSES, todayInSeoul, type BookStatus } from '~/lib/book-shelf';
-import { createBook, deleteBook, getBookById, updateBook, updateBookProgress, type BookInput } from '~/lib/books';
+import {
+  createBook,
+  deleteBook,
+  getBookById,
+  setBookOfYear,
+  updateBook,
+  updateBookProgress,
+  type BookInput,
+} from '~/lib/books';
 import { uploadPostImage } from '~/lib/image-upload';
 import { parsePostImageJson, type PostImage } from '~/lib/images';
 import { searchKakaoBooks } from '~/lib/external/kakao-books';
@@ -126,6 +135,26 @@ export async function changeBookStatusAction(bookId: string, next: BookStatus): 
 
   revalidatePath(SHELF_PATH);
   revalidatePath(bookPath(bookId));
+}
+
+export interface BookOfYearState {
+  error?: string;
+}
+
+/** The 올해의 책 picker on a finished book's page; `null` takes the book off the list. */
+export async function setBookOfYearAction(bookId: string, rank: number | null): Promise<BookOfYearState> {
+  await requireUser();
+  if (rank !== null && !isBookOfYearRank(rank)) return { error: '순위는 1위부터 3위까지입니다.' };
+
+  try {
+    await setBookOfYear(bookId, rank);
+  } catch (error: unknown) {
+    return { error: getErrorMessage(error, '올해의 책을 저장하지 못했습니다.') };
+  }
+
+  revalidatePath(SHELF_PATH);
+  revalidatePath(bookPath(bookId));
+  return {};
 }
 
 const MAX_SEARCH_QUERY_LENGTH = 100;

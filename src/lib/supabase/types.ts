@@ -162,6 +162,18 @@ export interface Database {
         Update: Partial<Database['public']['Tables']['books']['Insert']>;
         Relationships: [];
       };
+      books_of_year: {
+        Row: {
+          year: number;
+          rank: number;
+          book_id: string;
+          created_at: string;
+        };
+        // Written only through set_book_of_year, which keeps one book per rank.
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       comments: {
         Row: {
           id: string;
@@ -250,6 +262,10 @@ export interface Database {
       page_view_top_referrers: {
         Args: { p_days: number; p_limit: number };
         Returns: { referrer_host: string; views: number; visitors: number }[];
+      };
+      set_book_of_year: {
+        Args: { p_book_id: string; p_rank: number | null };
+        Returns: undefined;
       };
       search_posts: {
         Args: {

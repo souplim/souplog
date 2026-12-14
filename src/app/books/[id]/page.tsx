@@ -3,13 +3,16 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { getCurrentUser } from '~/lib/auth';
+import { rankOfBook } from '~/lib/book-of-year';
 import { BOOK_STATUS_LABELS, daysSince, todayInSeoul } from '~/lib/book-shelf';
-import { getBookById } from '~/lib/books';
+import { getBookById, getBookOfYearPicks } from '~/lib/books';
 import { getNavLabel } from '~/lib/menus';
 import { formatDate } from '~/lib/date';
 import { getPostImageUrl } from '~/lib/images';
 import type { Book } from '~/lib/supabase/types';
 import { BookCover } from '~/components/books/BookCover';
+import { BookMedal } from '~/components/books/BookMedal';
+import { BookOfYearPicker } from '~/components/books/BookOfYearPicker';
 import { BookProgressControls } from '~/components/books/BookProgressControls';
 import { DeleteBookButton } from '~/components/books/DeleteBookButton';
 import { StarRating } from '~/components/books/StarRating';
@@ -42,10 +45,18 @@ export async function generateMetadata({ params }: BookPageProps): Promise<Metad
 
 export default async function BookPage({ params }: BookPageProps) {
   const { id } = await params;
-  const [book, user, shelfLabel] = await Promise.all([getBookById(id), getCurrentUser(), getNavLabel('books')]);
+  const [book, picks, user, shelfLabel] = await Promise.all([
+    getBookById(id),
+    getBookOfYearPicks(),
+    getCurrentUser(),
+    getNavLabel('books'),
+  ]);
   if (!book) notFound();
 
   const isOwner = Boolean(user);
+  const bookOfYear = rankOfBook(picks, book.id);
+  // A pick's year is the finish year, so only a finished book with its date can be ranked.
+  const finishYear = book.status === 'done' && book.finished_at ? Number(book.finished_at.slice(0, 4)) : null;
 
   return (
     <PageColumn className="py-[var(--space-xl)]">
@@ -82,18 +93,30 @@ export default async function BookPage({ params }: BookPageProps) {
                 </div>
               )}
             </div>
-            <PageTitle>{book.title}</PageTitle>
+            {/* The medal leads the title; on the cover it would hide what's printed there. */}
+            <div className="flex items-start gap-[var(--space-xs)]">
+              {bookOfYear && <BookMedal rank={bookOfYear.rank} size="lg" className="mt-1" />}
+              <div className="min-w-0">
+                <PageTitle>{book.title}</PageTitle>
+              </div>
+            </div>
             {(book.author || book.publisher) && (
               <p className="mt-2 text-[length:var(--text-base)] text-muted-foreground">
                 {[book.author, book.publisher].filter(Boolean).join(' · ')}
               </p>
             )}
 
-            <BookFacts book={book} />
+            <BookFacts book={book} bookOfYear={bookOfYear} />
 
             {isOwner && book.status !== 'done' && (
               <div className="mt-[var(--space-lg)]">
                 <BookProgressControls bookId={book.id} status={book.status} />
+              </div>
+            )}
+
+            {isOwner && finishYear !== null && (
+              <div className="mt-[var(--space-lg)]">
+                <BookOfYearPicker bookId={book.id} year={finishYear} rank={bookOfYear?.rank ?? null} />
               </div>
             )}
           </div>
@@ -118,8 +141,13 @@ export default async function BookPage({ params }: BookPageProps) {
   );
 }
 
+interface BookFactsProps {
+  book: Book;
+  bookOfYear: { year: number; rank: number } | null;
+}
+
 /** Only the facts the book's status has — a wished book shows just its length. */
-function BookFacts({ book }: { book: Book }) {
+function BookFacts({ book, bookOfYear }: BookFactsProps) {
   const today = todayInSeoul();
 
   return (
@@ -152,6 +180,14 @@ function BookFacts({ book }: { book: Book }) {
           <dt className="text-muted-foreground">별점</dt>
           <dd>
             <StarRating rating={book.rating} />
+          </dd>
+        </>
+      )}
+      {bookOfYear && (
+        <>
+          <dt className="text-muted-foreground">올해의 책</dt>
+          <dd className="tabular-nums">
+            {bookOfYear.year}년 {bookOfYear.rank}위
           </dd>
         </>
       )}

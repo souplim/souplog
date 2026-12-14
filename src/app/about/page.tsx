@@ -61,7 +61,7 @@ function buildSteps(summary: AboutSummary<Book>, latestPost: PostSummary | undef
       ? {
           key: 'books',
           title: '읽는다',
-          description: '읽고 싶은 책, 읽는 중인 책, 다 읽은 책을 한 해 단위로 꽂아 둡니다.',
+          description: '읽은 책, 읽는 책, 읽을 책을 한 해 단위로 꽂아 둡니다.',
           preview: <FeaturedBookPreview featured={summary.featuredBook} />,
           href: '/books',
           linkLabel: `${labels.books} 구경하기`,

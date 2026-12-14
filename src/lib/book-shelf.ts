@@ -8,8 +8,8 @@ export const BOOK_STATUSES = ['want', 'reading', 'done'] as const;
 export type BookStatus = (typeof BOOK_STATUSES)[number];
 
 export const BOOK_STATUS_LABELS: Record<BookStatus, string> = {
-  want: '읽고 싶은 책',
-  reading: '읽는 중',
+  want: '읽을 책',
+  reading: '읽는 책',
   done: '읽은 책',
 };
 

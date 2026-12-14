@@ -1,5 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
+import type { BookOfYearPick, BookOfYearRank } from '~/lib/book-of-year';
 import type { BookProgress } from '~/lib/book-shelf';
 import { parsePostImage, type PostImage } from '~/lib/images';
 import { createClient } from '~/lib/supabase/server';
@@ -36,6 +37,24 @@ export const getBookById = cache(async (id: string): Promise<Book | null> => {
   if (error) throw new Error(`책을 불러오지 못했습니다: ${error.message}`);
   return data ? toBook(data) : null;
 });
+
+/**
+ * Every year's top three the viewer may see — RLS leaves out picks of hidden
+ * books. At most three rows a year, so it's one small query for all years.
+ */
+export const getBookOfYearPicks = cache(async (): Promise<BookOfYearPick[]> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from('books_of_year').select('year, rank, book_id');
+  if (error) throw new Error(`올해의 책을 불러오지 못했습니다: ${error.message}`);
+  return data;
+});
+
+/** Puts a book at `rank` in its finish year (bumping whoever held it), or clears it with `null`. */
+export async function setBookOfYear(bookId: string, rank: BookOfYearRank | null): Promise<void> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('set_book_of_year', { p_book_id: bookId, p_rank: rank });
+  if (error) throw new Error(`올해의 책을 저장하지 못했습니다: ${error.message}`);
+}
 
 function getSaveErrorMessage(error: { code?: string; message: string }): string {
   // 23505: unique_violation — the only unique column a save can trip is isbn.

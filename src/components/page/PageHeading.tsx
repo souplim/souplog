@@ -22,7 +22,10 @@ export function PageEyebrow({ children, as: Tag = 'p', className }: PageEyebrowP
 }
 
 interface PageTitleProps extends PageHeadingProps {
-  /** `headline` for a post title, which runs long and wraps; `display` for short page names. */
+  /**
+   * `headline` for the title of one item — a post, a book — which runs long and wraps;
+   * `display` for short page names (the bookshelf, papers, stats).
+   */
   size?: 'display' | 'headline';
 }
 

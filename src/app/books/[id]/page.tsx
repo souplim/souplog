@@ -57,6 +57,7 @@ export default async function BookPage({ params }: BookPageProps) {
   const bookOfYear = rankOfBook(picks, book.id);
   // A pick's year is the finish year, so only a finished book with its date can be ranked.
   const finishYear = book.status === 'done' && book.finished_at ? Number(book.finished_at.slice(0, 4)) : null;
+  const isPickerShown = isOwner && finishYear !== null;
 
   return (
     <PageColumn className="py-[var(--space-xl)]">
@@ -70,14 +71,19 @@ export default async function BookPage({ params }: BookPageProps) {
 
       <article className="mt-[var(--space-md)]">
         <div className="grid gap-[var(--space-md)] sm:grid-cols-[11rem_1fr] sm:gap-[var(--space-lg)]">
-          <BookCover
-            title={book.title}
-            cover={book.cover}
-            isPublic={book.is_public}
-            sizes="(min-width: 40rem) 176px, 160px"
-            className="w-40 sm:w-44"
-            isPriority
-          />
+          {/* Like the 올해의 책 shelf row, the medal hangs off the cover's corner, covering only a sliver of it. */}
+          <div className="relative w-40 self-start sm:w-44">
+            <BookCover
+              title={book.title}
+              cover={book.cover}
+              isPublic={book.is_public}
+              sizes="(min-width: 40rem) 176px, 160px"
+              isPriority
+            />
+            {bookOfYear && (
+              <BookMedal rank={bookOfYear.rank} size="lg" className="absolute -top-3 -left-3 ring-2 ring-background" />
+            )}
+          </div>
 
           <div className="min-w-0">
             {/* Same as a post's byline: status on the left, owner actions flush right. */}
@@ -93,20 +99,15 @@ export default async function BookPage({ params }: BookPageProps) {
                 </div>
               )}
             </div>
-            {/* The medal leads the title; on the cover it would hide what's printed there. */}
-            <div className="flex items-start gap-[var(--space-xs)]">
-              {bookOfYear && <BookMedal rank={bookOfYear.rank} size="lg" className="mt-1" />}
-              <div className="min-w-0">
-                <PageTitle>{book.title}</PageTitle>
-              </div>
-            </div>
+            <PageTitle size="headline">{book.title}</PageTitle>
             {(book.author || book.publisher) && (
               <p className="mt-2 text-[length:var(--text-base)] text-muted-foreground">
                 {[book.author, book.publisher].filter(Boolean).join(' · ')}
               </p>
             )}
 
-            <BookFacts book={book} bookOfYear={bookOfYear} />
+            {/* The owner's picker below already names this year's place, so the facts leave it out. */}
+            <BookFacts book={book} bookOfYear={isPickerShown ? null : bookOfYear} />
 
             {isOwner && book.status !== 'done' && (
               <div className="mt-[var(--space-lg)]">
@@ -122,16 +123,17 @@ export default async function BookPage({ params }: BookPageProps) {
           </div>
         </div>
 
-        {/* The note is the reader's own words, so it gets the full width below the facts instead of trailing them. */}
+        {/* The note is the reader's own words, so it gets the full width below the facts instead of trailing them,
+            set apart in the same shadowless card as the shelf summary. */}
         {book.note && (
           <section
             aria-labelledby="book-note-heading"
-            className="mt-[var(--space-lg)] border-t border-border pt-[var(--space-md)]"
+            className="mt-[var(--space-lg)] rounded-xl border border-border bg-card p-[var(--space-md)]"
           >
             <h2 id="book-note-heading" className="text-sm font-semibold text-muted-foreground">
               한 줄 감상
             </h2>
-            <p className="mt-3 text-[length:var(--text-base)] leading-[var(--leading-relaxed)] whitespace-pre-wrap text-pretty">
+            <p className="mt-[var(--space-2xs)] text-[length:var(--text-base)] leading-[var(--leading-relaxed)] whitespace-pre-wrap text-pretty">
               {book.note}
             </p>
           </section>

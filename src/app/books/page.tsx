@@ -17,7 +17,6 @@ import { getBookOfYearPicks, getBooks } from '~/lib/books';
 import { getNavLabel, getPageHeading } from '~/lib/menus';
 import { PageEyebrow, PageTitle } from '~/components/page/PageHeading';
 import { BookShelf } from '~/components/books/BookShelf';
-import { BooksOfYear } from '~/components/books/BooksOfYear';
 import { ShelfSummary } from '~/components/books/ShelfSummary';
 import { StarRating } from '~/components/books/StarRating';
 import { Button } from '~/components/ui/button';
@@ -84,7 +83,8 @@ export default async function BooksPage({ searchParams }: BooksPageProps) {
             A year without picks has nothing to show; the picker lives on each finished book's page. */}
         {booksOfYear.length > 0 && (
           <ShelfSection id="best" title="올해의 책" count={booksOfYear.length} empty="">
-            <BooksOfYear ranked={booksOfYear} />
+            {/* First place first, read left to right like every other shelf; the medal on each cover names the place. */}
+            <BookShelf books={booksOfYear.map(({ book }) => book)} ranks={ranks} isMedalOnCover isPriority />
           </ShelfSection>
         )}
 
@@ -97,7 +97,7 @@ export default async function BooksPage({ searchParams }: BooksPageProps) {
           <BookShelf
             books={finished}
             ranks={ranks}
-            // The first covers on screen load eagerly: the podium's when there is one, otherwise this row's.
+            // The first covers on screen load eagerly: the 올해의 책 row's when there is one, otherwise this row's.
             isPriority={booksOfYear.length === 0}
             renderNote={(book) => (book.rating ? <StarRating rating={book.rating} size="sm" /> : null)}
           />

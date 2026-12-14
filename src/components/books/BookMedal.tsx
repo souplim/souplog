@@ -3,13 +3,13 @@ import { cn } from 'cn';
 interface BookMedalProps {
   /** 1, 2 or 3 — gold, silver, bronze. */
   rank: number;
-  /** `sm` beside a shelf title, `lg` beside the book page's title. */
+  /** `sm` beside a shelf title, `md` on a 올해의 책 shelf cover's corner, `lg` on the book page's cover corner. */
   size?: 'sm' | 'md' | 'lg';
   className?: string;
 }
 
 /** Gold, silver, bronze by place. Literal class names, so Tailwind sees each one. */
-export const MEDAL_COLORS: Record<number, string> = {
+const MEDAL_COLORS: Record<number, string> = {
   1: 'bg-[var(--color-medal-gold)]',
   2: 'bg-[var(--color-medal-silver)]',
   3: 'bg-[var(--color-medal-bronze)]',
@@ -23,7 +23,8 @@ const MEDAL_SIZES = {
 
 /**
  * A 올해의 책 medal: a gold, silver or bronze disc printed with its place, named in full for
- * screen readers. It sits beside the title, never on the cover, so it hides nothing printed there.
+ * screen readers. On the 올해의 책 row and the book page it hangs off the cover's corner, covering only a
+ * sliver; on the other shelf rows it leads the title instead.
  */
 export function BookMedal({ rank, size = 'md', className }: BookMedalProps) {
   const label = `올해의 책 ${rank}위`;

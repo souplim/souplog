@@ -43,6 +43,8 @@
   --weight-strong: 600;
 
   --text-display: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
+  /* 글 상세 제목 — 제목이 길어 여러 줄이 되므로 display보다 한 단계 작다. */
+  --text-headline: clamp(1.625rem, 1.45rem + 0.75vw, 2rem);
   --text-title: 1.5rem;
   --text-lg: 1.25rem;
   --text-base: 1.0625rem;

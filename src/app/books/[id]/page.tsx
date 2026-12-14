@@ -84,7 +84,7 @@ export default async function BookPage({ params }: BookPageProps) {
             <div className="mb-[var(--space-2xs)] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-semibold text-accent-foreground">{BOOK_STATUS_LABELS[book.status]}</span>
-                {isOwner && !book.is_public && <Badge variant="outline">숨김</Badge>}
+                {isOwner && !book.is_public && <Badge variant="outline">비공개</Badge>}
               </div>
               {isOwner && (
                 <div className="-my-1 flex items-center gap-1">

@@ -8,18 +8,37 @@ interface PageHeadingProps {
 interface PageEyebrowProps extends PageHeadingProps {
   /** `h1` when the page has no visible title of its own and the label names the page (the feed, a menu page). */
   as?: 'p' | 'h1';
+  /** Overrides the bottom margin when the label shares a row with other controls. */
+  className?: string;
 }
 
 /** The small accent label above a page title ("About", a menu name, a book's status). */
-export function PageEyebrow({ children, as: Tag = 'p' }: PageEyebrowProps) {
-  return <Tag className="mb-[var(--space-2xs)] text-xs font-semibold text-accent-foreground">{children}</Tag>;
+export function PageEyebrow({ children, as: Tag = 'p', className }: PageEyebrowProps) {
+  return (
+    <Tag className={cn('mb-[var(--space-2xs)] text-xs font-semibold text-accent-foreground', className)}>{children}</Tag>
+  );
 }
 
+interface PageTitleProps extends PageHeadingProps {
+  /** `headline` for a post title, which runs long and wraps; `display` for short page names. */
+  size?: 'display' | 'headline';
+}
+
+const TITLE_SIZE = {
+  display: 'text-[length:var(--text-display)]',
+  headline: 'text-[length:var(--text-headline)] leading-[var(--leading-tight)]',
+} as const;
+
 /** The headline of a public page — posts, About, the bookshelf, a book. */
-export function PageTitle({ children }: PageHeadingProps) {
+export function PageTitle({ children, size = 'display' }: PageTitleProps) {
   return (
     // break-keep: Korean otherwise wraps mid-word; wrap-break-word keeps a long unspaced title from overflowing.
-    <h1 className="font-heading text-[length:var(--text-display)] tracking-[var(--tracking-display)] text-balance break-keep wrap-break-word">
+    <h1
+      className={cn(
+        'font-heading tracking-[var(--tracking-display)] text-balance break-keep wrap-break-word',
+        TITLE_SIZE[size],
+      )}
+    >
       {children}
     </h1>
   );

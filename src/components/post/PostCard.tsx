@@ -38,9 +38,7 @@ export function PostCard({ post, menuName, isOwner = false, isPriority = false }
           <time className="tabular-nums" dateTime={post.created_at}>
             {formatDate(post.created_at)}
           </time>
-          {isOwner && (
-            <Badge variant={post.is_public ? 'secondary' : 'outline'}>{post.is_public ? '공개' : '비공개'}</Badge>
-          )}
+          {isOwner && !post.is_public && <Badge variant="outline">비공개</Badge>}
         </div>
 
         <h3 className="mt-2">

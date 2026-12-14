@@ -65,26 +65,24 @@ export default async function PostPage({ params }: PostPageProps) {
     <div className="mx-auto flex min-h-[calc(100dvh-4rem-3.5rem)] max-w-[var(--page-width)] flex-col px-4 py-[var(--space-xl)] sm:px-6">
       {/* w-full: mx-auto cancels the flex parent's stretch, so without it the
           header shrinks to fit the title and no longer lines up with the body. */}
-      <header className="mx-auto mb-[var(--space-lg)] w-full max-w-[var(--content-width)] border-b border-border pb-[var(--space-lg)]">
-        <PageEyebrow>{menuName ?? '글'}</PageEyebrow>
-        <PageTitle>{post.title}</PageTitle>
-
-        {/* Naver-blog style byline: date and visibility under the title, owner actions flush right. */}
-        <div className="mt-3.5 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs tabular-nums text-muted-foreground">
-            <span>{formatDate(post.created_at)}</span>
-            {user && (
-              <Badge variant={post.is_public ? 'secondary' : 'outline'}>{post.is_public ? '공개' : '비공개'}</Badge>
-            )}
+      <header className="mx-auto mb-[var(--space-xl)] w-full max-w-[var(--content-width)]">
+        {/* Owner state and tools share the eyebrow row, so the byline below stays the
+            reader's: date only, the same height signed in or out. -my-1 keeps the
+            32px icon buttons from stretching the row past the eyebrow's line. */}
+        <div className="mb-[var(--space-2xs)] flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <PageEyebrow className="mb-0">{menuName ?? '글'}</PageEyebrow>
+            {user && !post.is_public && <Badge variant="outline">비공개</Badge>}
           </div>
-
           {user && (
-            <div className="flex items-center gap-1">
+            <div className="-my-1 flex items-center gap-1">
               <EditIconLink href={`/admin/posts/${post.id}/edit`} />
               <DeletePostButton postId={post.id} />
             </div>
           )}
         </div>
+        <PageTitle size="headline">{post.title}</PageTitle>
+        <p className="mt-3.5 text-xs tabular-nums text-muted-foreground">{formatDate(post.created_at)}</p>
       </header>
 
       {post.images.length > 0 && (

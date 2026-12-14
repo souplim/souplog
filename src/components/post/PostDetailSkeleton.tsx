@@ -5,7 +5,8 @@ import { Skeleton } from '~/components/ui/skeleton';
 const BODY_LINES = ['w-full', 'w-[96%]', 'w-[88%]', 'w-full', 'w-[72%]'];
 
 /**
- * Mirrors the post page's container, byline-under-title header, and body
+ * Mirrors the post page's container, byline-under-title header (set off from
+ * the body by space alone, no rule), and body
  * column. The outer `min-h` matches `posts/[slug]/page.tsx` so the footer
  * doesn't jump up while the post streams in.
  */
@@ -17,12 +18,12 @@ export function PostDetailSkeleton() {
     >
       <span className="sr-only">글을 불러오는 중입니다.</span>
 
-      <header className="mx-auto mb-[var(--space-lg)] w-full max-w-[var(--content-width)] border-b border-border pb-[var(--space-lg)]">
+      <header className="mx-auto mb-[var(--space-xl)] w-full max-w-[var(--content-width)]">
         <Skeleton className="mb-[var(--space-2xs)] h-3 w-16" />
-        {/* Two lines at `--text-display`'s cap height. Full-height bars read as
+        {/* Two lines at `--text-headline`'s cap height. Full-height bars read as
             image placeholders rather than as a headline. */}
-        <Skeleton className="h-7 w-[78%]" />
-        <Skeleton className="mt-3 h-7 w-[44%]" />
+        <Skeleton className="h-6 w-[78%]" />
+        <Skeleton className="mt-3 h-6 w-[44%]" />
         <Skeleton className="mt-5 h-3 w-24" />
       </header>
 

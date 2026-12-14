@@ -15,7 +15,9 @@ interface PageEyebrowProps extends PageHeadingProps {
 /** The small accent label above a page title ("About", a menu name, a book's status). */
 export function PageEyebrow({ children, as: Tag = 'p', className }: PageEyebrowProps) {
   return (
-    <Tag className={cn('mb-[var(--space-2xs)] text-xs font-semibold text-accent-foreground', className)}>{children}</Tag>
+    <Tag className={cn('mb-[var(--space-2xs)] text-xs font-semibold text-accent-foreground', className)}>
+      {children}
+    </Tag>
   );
 }
 

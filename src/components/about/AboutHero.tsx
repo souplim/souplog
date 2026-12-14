@@ -18,8 +18,6 @@ interface AboutHeroProps {
   eyebrow: string;
   name: string;
   tagline: string;
-  /** "글 42편", "읽은 책 17권" … — a meta line under the introduction. */
-  stats: readonly string[];
   /** Contact links, right under the name so a visitor finds them without scrolling. */
   links: readonly ProfileLink[];
   facts: readonly ProfileFact[];
@@ -38,7 +36,6 @@ export function AboutHero({
   eyebrow,
   name,
   tagline,
-  stats,
   links,
   facts,
   content,
@@ -65,14 +62,6 @@ export function AboutHero({
             <p className="mt-[var(--space-2xs)] text-[length:var(--text-lg)] text-pretty text-muted-foreground">
               {tagline}
             </p>
-          )}
-
-          {stats.length > 0 && (
-            <ul className="mt-[var(--space-sm)] flex flex-wrap gap-x-[var(--space-sm)] gap-y-[var(--space-3xs)] text-xs text-muted-foreground tabular-nums">
-              {stats.map((stat) => (
-                <li key={stat}>{stat}</li>
-              ))}
-            </ul>
           )}
 
           {links.length > 0 && (

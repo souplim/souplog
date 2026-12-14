@@ -41,14 +41,6 @@ function visibleLabel(navItems: readonly NavItem[], key: NavItemKey): string | n
   return item?.isVisible ? item.label : null;
 }
 
-function heroStats(summary: AboutSummary<Book>, showBooks: boolean): string[] {
-  return [
-    `글 ${summary.postCount}편`,
-    showBooks && summary.finishedBookCount > 0 ? `읽은 책 ${summary.finishedBookCount}권` : null,
-    summary.sinceYear ? `${summary.sinceYear}년부터 기록 중` : null,
-  ].filter((fact): fact is string => fact !== null);
-}
-
 interface StepLabels {
   posts: string;
   books: string | null;
@@ -153,10 +145,7 @@ export default async function AboutPage() {
   }
 
   // The owner also gets hidden books back from RLS; the page shows what every visitor sees.
-  const summary = summarizeAbout(
-    posts,
-    books.filter((book) => book.is_public),
-  );
+  const summary = summarizeAbout(books.filter((book) => book.is_public));
   const labels: StepLabels = {
     posts: visibleLabel(navItems, 'posts') ?? '게시글',
     books: visibleLabel(navItems, 'books'),
@@ -172,7 +161,6 @@ export default async function AboutPage() {
         eyebrow={visibleLabel(navItems, 'about') ?? 'About'}
         name={profile.name}
         tagline={profile.tagline}
-        stats={heroStats(summary, Boolean(labels.books))}
         links={profile.links}
         facts={profile.facts}
         content={profile.content}

@@ -32,8 +32,10 @@ export function BookMedal({ rank, size = 'md', className }: BookMedalProps) {
   return (
     <span
       title={label}
+      // relative: the sr-only label is absolute; without a positioned box here it anchors to the page,
+      // escapes the shelf's horizontal scroller and widens the whole document on mobile.
       className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-full text-[var(--color-medal-ink)]',
+        'relative inline-flex shrink-0 items-center justify-center rounded-full text-[var(--color-medal-ink)]',
         disc,
         MEDAL_COLORS[rank],
         className,

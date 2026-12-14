@@ -20,7 +20,7 @@ export function ThemeToggle() {
       aria-pressed={mounted ? isDark : undefined}
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
     >
-      {isDark ? <Moon /> : <Sun />}
+      {isDark ? <Moon className="size-5" /> : <Sun className="size-5" />}
     </Button>
   );
 }

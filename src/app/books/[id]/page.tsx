@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { getCurrentUser } from '~/lib/auth';
@@ -10,6 +9,7 @@ import { getNavLabel } from '~/lib/menus';
 import { formatDate } from '~/lib/date';
 import { getPostImageUrl } from '~/lib/images';
 import type { Book } from '~/lib/supabase/types';
+import { BackToShelfLink } from '~/components/books/BackToShelfLink';
 import { BookCover } from '~/components/books/BookCover';
 import { BookMedal } from '~/components/books/BookMedal';
 import { BookOfYearPicker } from '~/components/books/BookOfYearPicker';
@@ -61,13 +61,10 @@ export default async function BookPage({ params }: BookPageProps) {
 
   return (
     <PageColumn className="py-[var(--space-xl)]">
-      <Link
-        href="/books"
-        className="inline-flex items-center gap-1 rounded-xs text-sm text-muted-foreground outline-none transition-colors duration-[var(--duration-fast)] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
-      >
+      <BackToShelfLink className="inline-flex items-center gap-1 rounded-xs text-sm text-muted-foreground outline-none transition-colors duration-[var(--duration-fast)] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50">
         <ArrowLeft className="size-4" aria-hidden="true" />
         {shelfLabel}
-      </Link>
+      </BackToShelfLink>
 
       <article className="mt-[var(--space-md)]">
         <div className="grid gap-[var(--space-md)] sm:grid-cols-[11rem_1fr] sm:gap-[var(--space-lg)]">

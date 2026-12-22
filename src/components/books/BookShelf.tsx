@@ -4,8 +4,11 @@ import type { ReactNode } from 'react';
 import type { Book } from '~/lib/supabase/types';
 import { BookCover } from './BookCover';
 import { BookMedal } from './BookMedal';
+import { ShelfRow } from './ShelfRow';
 
 interface BookShelfProps {
+  /** Names the shelf when remembering its scroll position; include the year. */
+  shelfId: string;
   books: Book[];
   /** An extra line under the author, e.g. how long a book has been open. */
   renderNote?: (book: Book) => ReactNode;
@@ -23,11 +26,19 @@ interface BookShelfProps {
  * Books standing face-out on a single shelf that scrolls sideways, so a busy
  * section never pushes the rest of the page down.
  */
-export function BookShelf({ books, renderNote, isPriority = false, ranks, isMedalOnCover = false }: BookShelfProps) {
+export function BookShelf({
+  shelfId,
+  books,
+  renderNote,
+  isPriority = false,
+  ranks,
+  isMedalOnCover = false,
+}: BookShelfProps) {
   return (
     // Bleeds into the page gutter so covers slide out past the edge instead of stopping short of it.
     // The scroller clips overflow, so the top padding leaves room for the hover lift (and the corner medal riding on it).
-    <ul
+    <ShelfRow
+      shelfId={shelfId}
       className={cn(
         'shelf-row -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:scroll-px-6 sm:gap-4 sm:px-6',
         isMedalOnCover ? 'pt-5' : 'pt-3',
@@ -44,7 +55,7 @@ export function BookShelf({ books, renderNote, isPriority = false, ranks, isMeda
           />
         </li>
       ))}
-    </ul>
+    </ShelfRow>
   );
 }
 

@@ -84,7 +84,13 @@ export default async function BooksPage({ searchParams }: BooksPageProps) {
         {booksOfYear.length > 0 && (
           <ShelfSection id="best" title="올해의 책" count={booksOfYear.length} empty="">
             {/* First place first, read left to right like every other shelf; the medal on each cover names the place. */}
-            <BookShelf books={booksOfYear.map(({ book }) => book)} ranks={ranks} isMedalOnCover isPriority />
+            <BookShelf
+              shelfId={`${summaryYear}-best`}
+              books={booksOfYear.map(({ book }) => book)}
+              ranks={ranks}
+              isMedalOnCover
+              isPriority
+            />
           </ShelfSection>
         )}
 
@@ -95,6 +101,7 @@ export default async function BooksPage({ searchParams }: BooksPageProps) {
           empty={`${summaryYear}년에 다 읽은 책이 없어요.`}
         >
           <BookShelf
+            shelfId={`${summaryYear}-finished`}
             books={finished}
             ranks={ranks}
             // The first covers on screen load eagerly: the 올해의 책 row's when there is one, otherwise this row's.
@@ -110,6 +117,7 @@ export default async function BooksPage({ searchParams }: BooksPageProps) {
           empty={`${summaryYear}년에 읽기 시작한 책이 없어요.`}
         >
           <BookShelf
+            shelfId={`${summaryYear}-reading`}
             books={reading}
             renderNote={(book) => (book.started_at ? `${daysSince(book.started_at, today)}일째` : null)}
           />
@@ -121,7 +129,7 @@ export default async function BooksPage({ searchParams }: BooksPageProps) {
           count={wishlist.length}
           empty={`${summaryYear}년에 꽂아둔 읽을 책이 없어요.`}
         >
-          <BookShelf books={wishlist} />
+          <BookShelf shelfId={`${summaryYear}-wishlist`} books={wishlist} />
         </ShelfSection>
       </div>
     </div>

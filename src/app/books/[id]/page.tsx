@@ -68,7 +68,7 @@ export default async function BookPage({ params }: BookPageProps) {
 
       <article className="mt-[var(--space-md)]">
         <div className="grid gap-[var(--space-md)] sm:grid-cols-[11rem_1fr] sm:gap-[var(--space-lg)]">
-          {/* Like the 올해의 책 shelf row, the medal hangs off the cover's corner, covering only a sliver of it. */}
+          {/* Like on the shelf, the medal hangs off the cover's corner, covering only a sliver of it. */}
           <div className="relative w-40 self-start sm:w-44">
             <BookCover
               title={book.title}

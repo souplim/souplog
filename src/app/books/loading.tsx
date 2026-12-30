@@ -17,7 +17,7 @@ export default function BooksLoading() {
         </div>
         <Skeleton className="h-28 w-full" />
       </div>
-      <div className="mt-[var(--space-xl)] flex gap-3 overflow-hidden pt-3 sm:gap-4">
+      <div className="mt-[var(--space-xl)] flex gap-3 overflow-hidden pt-5 sm:gap-4">
         {Array.from({ length: SHELF_COVERS }, (_, index) => (
           <Skeleton key={index} className="aspect-[2/3] w-22 shrink-0 rounded-b-none sm:w-28" />
         ))}

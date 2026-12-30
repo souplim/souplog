@@ -88,7 +88,6 @@ export default async function BooksPage({ searchParams }: BooksPageProps) {
               shelfId={`${summaryYear}-best`}
               books={booksOfYear.map(({ book }) => book)}
               ranks={ranks}
-              isMedalOnCover
               isPriority
             />
           </ShelfSection>

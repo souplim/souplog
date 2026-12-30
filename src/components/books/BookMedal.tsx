@@ -3,8 +3,8 @@ import { cn } from 'cn';
 interface BookMedalProps {
   /** 1, 2 or 3 — gold, silver, bronze. */
   rank: number;
-  /** `sm` beside a shelf title, `md` on a 올해의 책 shelf cover's corner, `lg` on the book page's cover corner. */
-  size?: 'sm' | 'md' | 'lg';
+  /** `md` on a shelf cover's corner, `lg` on the book page's cover corner. */
+  size?: 'md' | 'lg';
   className?: string;
 }
 
@@ -16,15 +16,13 @@ const MEDAL_COLORS: Record<number, string> = {
 };
 
 const MEDAL_SIZES = {
-  sm: { disc: 'size-5', digit: 'text-[length:var(--text-2xs)]' },
   md: { disc: 'size-8', digit: 'text-[length:var(--text-sm)]' },
   lg: { disc: 'size-11', digit: 'text-[length:var(--text-lg)]' },
 } as const;
 
 /**
  * A 올해의 책 medal: a gold, silver or bronze disc printed with its place, named in full for
- * screen readers. On the 올해의 책 row and the book page it hangs off the cover's corner, covering only a
- * sliver; on the other shelf rows it leads the title instead.
+ * screen readers. On the shelf and the book page alike it hangs off the cover's corner, covering only a sliver.
  */
 export function BookMedal({ rank, size = 'md', className }: BookMedalProps) {
   const label = `올해의 책 ${rank}위`;

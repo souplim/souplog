@@ -21,8 +21,13 @@ const MEDIA_PATH_PREFIX = '/media/';
 
 export async function proxy(request: NextRequest) {
   const nonce = crypto.randomUUID().replaceAll('-', '');
+  const csp = buildCsp(nonce);
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-nonce', nonce);
+  // Next.js reads the nonce for its own scripts from the *request's* CSP header.
+  // `next start` copies response headers onto the request, Vercel does not —
+  // without this line every script is blocked there while local runs look fine.
+  requestHeaders.set('Content-Security-Policy', csp);
   const requestWithNonce = { headers: requestHeaders };
 
   let response = NextResponse.next({ request: requestWithNonce });
@@ -55,7 +60,7 @@ export async function proxy(request: NextRequest) {
   if (pathname.startsWith(PDFJS_ASSET_PATH)) {
     response.headers.set('Content-Security-Policy', PDF_WORKER_CSP);
   } else if (!pathname.startsWith(MEDIA_PATH_PREFIX)) {
-    response.headers.set('Content-Security-Policy', buildCsp(nonce));
+    response.headers.set('Content-Security-Policy', csp);
   }
   return response;
 }

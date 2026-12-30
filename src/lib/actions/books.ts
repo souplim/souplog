@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
+import { redirect, RedirectType } from 'next/navigation';
 import { requireUser } from '~/lib/auth';
 import { isBookOfYearRank } from '~/lib/book-of-year';
 import type { BookSearchResult } from '~/lib/book-search';
@@ -21,8 +21,15 @@ import { searchKakaoBooks } from '~/lib/external/kakao-books';
 import { downloadCover } from '~/lib/external/remote-cover';
 import { bookSchema } from '~/lib/validation';
 
+export interface AddedBook {
+  id: string;
+  title: string;
+}
+
 export interface BookFormState {
   error?: string;
+  /** Set when a book was added and the form stays open for the next one. */
+  added?: AddedBook;
 }
 
 const SHELF_PATH = '/books';
@@ -98,7 +105,10 @@ export async function createBookAction(
   }
 
   revalidatePath(SHELF_PATH);
-  redirect(bookPath(id));
+  if (formData.get('addAnother') === 'on') return { added: { id, title: result.input.title } };
+
+  // Replaces the form's history entry, so Back leads to the shelf instead of the already saved form.
+  redirect(bookPath(id), RedirectType.replace);
 }
 
 export async function updateBookAction(

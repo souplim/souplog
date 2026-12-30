@@ -1,6 +1,6 @@
 'use client';
 
-import { startTransition, useActionState, useState, type FormEvent } from 'react';
+import { startTransition, useActionState, useState, type FormEvent, type MouseEvent } from 'react';
 import { cn } from 'cn';
 import type { BookFormState } from '~/lib/actions/books';
 import type { BookSearchResult } from '~/lib/book-search';
@@ -11,6 +11,7 @@ import { CoverPicker, type SuggestedCover } from './CoverPicker';
 import { RatingInput } from './RatingInput';
 import { FormActions } from '~/components/form/FormActions';
 import { Alert, AlertDescription } from '~/components/ui/alert';
+import { Button } from '~/components/ui/button';
 import { Input } from '~/components/ui/input';
 import { Label } from '~/components/ui/label';
 import { Switch } from '~/components/ui/switch';
@@ -59,6 +60,14 @@ export function BookForm({ book, action }: BookFormProps) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
+    startTransition(() => formAction(formData));
+  }
+
+  function handleAddAnother(event: MouseEvent<HTMLButtonElement>) {
+    const { form } = event.currentTarget;
+    if (!form?.reportValidity()) return;
+    const formData = new FormData(form);
+    formData.set('addAnother', 'on');
     startTransition(() => formAction(formData));
   }
 
@@ -212,7 +221,18 @@ export function BookForm({ book, action }: BookFormProps) {
         </Alert>
       )}
 
-      <FormActions cancelHref={cancelHref} pending={pending} className="border-t border-border pt-5" />
+      <FormActions
+        cancelHref={cancelHref}
+        pending={pending}
+        extraAction={
+          book === null && (
+            <Button type="button" variant="outline" disabled={pending} onClick={handleAddAnother}>
+              저장하고 계속 추가
+            </Button>
+          )
+        }
+        className="border-t border-border pt-5"
+      />
     </form>
   );
 }

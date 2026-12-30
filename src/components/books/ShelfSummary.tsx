@@ -14,14 +14,14 @@ interface ShelfSummaryProps {
 }
 
 /**
- * The chosen year's shelf in one glance: its three statuses as jump links,
- * the year picker beside them, and how its reading spread over its months.
+ * The chosen year's shelf in one glance: its statuses as jump links (a past
+ * year has only finished books), the year picker beside them, and how its reading spread over its months.
  * The page title above names the shelf, so the card holds only the numbers.
  */
 export function ShelfSummary({ books, year, years, currentYear }: ShelfSummaryProps) {
   const finished = books.filter((book) => book.status === 'done');
   const months = monthlyFinishedCounts(finished, year);
-  const counts = statusCountsInYear(books, year);
+  const counts = statusCountsInYear(books, year, currentYear);
 
   // The counts wrap before the picker does, so on a narrow screen the year
   // stays top right and the chart always runs full width below.
@@ -29,8 +29,12 @@ export function ShelfSummary({ books, year, years, currentYear }: ShelfSummaryPr
     <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-[var(--space-sm)] gap-y-[var(--space-md)] rounded-xl border border-border bg-card p-[var(--space-md)]">
       <dl className="flex flex-wrap items-end gap-x-[var(--space-md)] gap-y-[var(--space-xs)]">
         <SummaryLink href="#finished" label={BOOK_STATUS_LABELS.done} count={counts.done} />
-        <SummaryLink href="#reading" label={BOOK_STATUS_LABELS.reading} count={counts.reading} />
-        <SummaryLink href="#wishlist" label={BOOK_STATUS_LABELS.want} count={counts.want} />
+        {year === currentYear && (
+          <>
+            <SummaryLink href="#reading" label={BOOK_STATUS_LABELS.reading} count={counts.reading} />
+            <SummaryLink href="#wishlist" label={BOOK_STATUS_LABELS.want} count={counts.want} />
+          </>
+        )}
       </dl>
 
       {/* With one year there is nothing to pick, but the counts still need their year. */}

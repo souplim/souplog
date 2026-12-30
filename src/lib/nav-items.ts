@@ -45,7 +45,7 @@ export interface PageHeading {
 export const DEFAULT_PAGE_HEADINGS: Readonly<Record<PageHeadingKey, PageHeading>> = {
   books: {
     title: '한 해의 책장',
-    description: '읽은 책, 읽는 책, 읽을 책을 한 해씩 꽂아 둡니다.',
+    description: '읽은 책은 한 해씩, 읽는 책과 읽을 책은 올해 책장에 모아 둡니다.',
   },
   stats: {
     title: '여성의 일과 삶',

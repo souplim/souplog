@@ -94,28 +94,20 @@ export function monthlyFinishedCounts(books: readonly { finished_at: string | nu
 /** The fields that decide which year a book counts toward in the summary. */
 export interface SummaryBook {
   status: BookStatus;
-  started_at: string | null;
   finished_at: string | null;
   /** A UTC timestamp, unlike the `YYYY-MM-DD` reading dates. */
   created_at: string;
 }
 
 /**
- * The year a book counts toward in the shelf summary: a finished book by its
- * finish date, a book being read by when it was started, a wished book by
- * when it went on the shelf (in Seoul). A book missing its reading date falls
- * back to when it was added, so filtering by year never hides it entirely.
+ * The year a book counts toward in the shelf summary. A finished book is a
+ * record of the year it was finished (or added in Seoul, when the date is
+ * missing). A book being read or wished for is what the shelf holds now, so it
+ * always counts toward the current year, however long ago it was added.
  */
-export function summaryYearOf(book: SummaryBook): number {
-  const addedYear = yearOf(todayInSeoul(new Date(book.created_at)));
-  switch (book.status) {
-    case 'done':
-      return book.finished_at ? yearOf(book.finished_at) : addedYear;
-    case 'reading':
-      return book.started_at ? yearOf(book.started_at) : addedYear;
-    case 'want':
-      return addedYear;
-  }
+export function summaryYearOf(book: SummaryBook, currentYear: number): number {
+  if (book.status !== 'done') return currentYear;
+  return yearOf(book.finished_at ?? todayInSeoul(new Date(book.created_at)));
 }
 
 /**
@@ -123,13 +115,17 @@ export function summaryYearOf(book: SummaryBook): number {
  * the current year even before its first book, oldest first.
  */
 export function summaryYears(books: readonly SummaryBook[], currentYear: number): number[] {
-  const bookYears = books.map(summaryYearOf);
+  const bookYears = books.map((book) => summaryYearOf(book, currentYear));
   return [...new Set([currentYear, ...bookYears])].toSorted((a, b) => a - b);
 }
 
 /** How many books of each status count toward `year`. */
-export function statusCountsInYear(books: readonly SummaryBook[], year: number): Record<BookStatus, number> {
-  const inYear = books.filter((book) => summaryYearOf(book) === year);
+export function statusCountsInYear(
+  books: readonly SummaryBook[],
+  year: number,
+  currentYear: number,
+): Record<BookStatus, number> {
+  const inYear = books.filter((book) => summaryYearOf(book, currentYear) === year);
   return {
     want: inYear.filter((book) => book.status === 'want').length,
     reading: inYear.filter((book) => book.status === 'reading').length,

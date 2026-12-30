@@ -42,8 +42,8 @@ export default async function BooksPage({ searchParams }: BooksPageProps) {
   const currentYear = Number(today.slice(0, 4));
   const years = summaryYears(books, currentYear);
   const summaryYear = resolveSummaryYear(params.year, years, currentYear);
-  // The sections below follow the year picked in the summary.
-  const booksInYear = books.filter((book) => summaryYearOf(book) === summaryYear);
+  // Finished books follow the year picked in the summary; the ones being read or wished for show only this year.
+  const booksInYear = books.filter((book) => summaryYearOf(book, currentYear) === summaryYear);
   const reading = booksInYear.filter((book) => book.status === 'reading');
   const finished = sortByFinishedDate(
     booksInYear.filter((book) => book.status === 'done'),
@@ -110,27 +110,31 @@ export default async function BooksPage({ searchParams }: BooksPageProps) {
           />
         </ShelfSection>
 
-        <ShelfSection
-          id="reading"
-          title={BOOK_STATUS_LABELS.reading}
-          count={reading.length}
-          empty={`${summaryYear}년에 읽기 시작한 책이 없어요.`}
-        >
-          <BookShelf
-            shelfId={`${summaryYear}-reading`}
-            books={reading}
-            renderNote={(book) => (book.started_at ? `${daysSince(book.started_at, today)}일째` : null)}
-          />
-        </ShelfSection>
+        {summaryYear === currentYear && (
+          <>
+            <ShelfSection
+              id="reading"
+              title={BOOK_STATUS_LABELS.reading}
+              count={reading.length}
+              empty="지금 읽는 책이 없어요."
+            >
+              <BookShelf
+                shelfId={`${summaryYear}-reading`}
+                books={reading}
+                renderNote={(book) => (book.started_at ? `${daysSince(book.started_at, today)}일째` : null)}
+              />
+            </ShelfSection>
 
-        <ShelfSection
-          id="wishlist"
-          title={BOOK_STATUS_LABELS.want}
-          count={wishlist.length}
-          empty={`${summaryYear}년에 꽂아둔 읽을 책이 없어요.`}
-        >
-          <BookShelf shelfId={`${summaryYear}-wishlist`} books={wishlist} />
-        </ShelfSection>
+            <ShelfSection
+              id="wishlist"
+              title={BOOK_STATUS_LABELS.want}
+              count={wishlist.length}
+              empty="꽂아둔 읽을 책이 없어요."
+            >
+              <BookShelf shelfId={`${summaryYear}-wishlist`} books={wishlist} />
+            </ShelfSection>
+          </>
+        )}
       </div>
     </div>
   );

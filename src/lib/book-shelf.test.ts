@@ -118,7 +118,6 @@ describe('monthlyFinishedCounts', () => {
 });
 
 const dated = (overrides: Partial<SummaryBook> & Pick<SummaryBook, 'status'>): SummaryBook => ({
-  started_at: null,
   finished_at: null,
   created_at: '2026-03-01T00:00:00+00:00',
   ...overrides,
@@ -126,37 +125,38 @@ const dated = (overrides: Partial<SummaryBook> & Pick<SummaryBook, 'status'>): S
 
 describe('summaryYearOf', () => {
   it('counts a finished book in the year it was finished', () => {
-    expect(summaryYearOf(dated({ status: 'done', started_at: '2025-12-01', finished_at: '2026-01-05' }))).toBe(2026);
+    expect(summaryYearOf(dated({ status: 'done', finished_at: '2026-01-05' }), 2027)).toBe(2026);
   });
 
   it('counts a finished book with no finish date in the year it was added', () => {
-    expect(summaryYearOf(dated({ status: 'done' }))).toBe(2026);
+    expect(summaryYearOf(dated({ status: 'done' }), 2027)).toBe(2026);
   });
 
-  it('counts a book being read in the year it was started, else the year it was added', () => {
-    expect(summaryYearOf(dated({ status: 'reading', started_at: '2027-01-21' }))).toBe(2027);
-    expect(summaryYearOf(dated({ status: 'reading', created_at: '2025-06-01T00:00:00+00:00' }))).toBe(2025);
-  });
-
-  it('counts a wished book in the Seoul year it was added', () => {
+  it('counts a finished book with no finish date by the Seoul calendar', () => {
     // 2025-12-31 16:00 UTC is already 2026-01-01 in Seoul.
-    expect(summaryYearOf(dated({ status: 'want', created_at: '2025-12-31T16:00:00+00:00' }))).toBe(2026);
+    expect(summaryYearOf(dated({ status: 'done', created_at: '2025-12-31T16:00:00+00:00' }), 2027)).toBe(2026);
+  });
+
+  it('counts books being read or wished for in the current year, whenever they were added', () => {
+    const created_at = '2024-06-01T00:00:00+00:00';
+    expect(summaryYearOf(dated({ status: 'reading', created_at }), 2027)).toBe(2027);
+    expect(summaryYearOf(dated({ status: 'want', created_at }), 2027)).toBe(2027);
   });
 });
 
 describe('summaryYears', () => {
-  it('lists every year any book counts toward plus the current one, oldest first', () => {
+  it('lists every year a book was finished plus the current one, oldest first', () => {
     const years = summaryYears(
       [
         dated({ status: 'done', finished_at: '2024-05-01' }),
         dated({ status: 'done', finished_at: '2024-11-30' }),
-        dated({ status: 'reading', started_at: '2027-01-21' }),
+        dated({ status: 'reading' }),
         dated({ status: 'want', created_at: '2022-01-09T00:00:00+00:00' }),
       ],
       2026,
     );
 
-    expect(years).toEqual([2022, 2024, 2026, 2027]);
+    expect(years).toEqual([2024, 2026]);
   });
 
   it('offers only the current year when the shelf is empty', () => {
@@ -165,19 +165,20 @@ describe('summaryYears', () => {
 });
 
 describe('statusCountsInYear', () => {
-  it('counts each status by the year it counts toward', () => {
-    const counts = statusCountsInYear(
-      [
-        dated({ status: 'done', finished_at: '2026-02-01' }),
-        dated({ status: 'done', finished_at: '2025-02-01' }),
-        dated({ status: 'reading', started_at: '2026-10-21' }),
-        dated({ status: 'reading', started_at: '2027-01-21' }),
-        dated({ status: 'want' }),
-      ],
-      2026,
-    );
+  const books = [
+    dated({ status: 'done', finished_at: '2026-02-01' }),
+    dated({ status: 'done', finished_at: '2025-02-01' }),
+    dated({ status: 'reading', created_at: '2025-10-21T00:00:00+00:00' }),
+    dated({ status: 'want', created_at: '2024-10-21T00:00:00+00:00' }),
+    dated({ status: 'want' }),
+  ];
 
-    expect(counts).toEqual({ done: 1, reading: 1, want: 1 });
+  it('counts every book being read or wished for in the current year', () => {
+    expect(statusCountsInYear(books, 2026, 2026)).toEqual({ done: 1, reading: 1, want: 2 });
+  });
+
+  it('counts only finished books in a past year', () => {
+    expect(statusCountsInYear(books, 2025, 2026)).toEqual({ done: 1, reading: 0, want: 0 });
   });
 });
 
